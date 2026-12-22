@@ -107,9 +107,13 @@ def normalize(name: str) -> str:
 def clean(text: str, limit: int = NAME_LIMIT, tail: bool = False) -> str:
     """남이 지은 이름을 화면이나 요약에 옮길 때 쓴다. 줄바꿈과 보이지 않는 제어 글자를 지우고 자른다.
 
+    UTF-8이 아닌 파일 이름에서 온 깨진 글자(Cs)는 찍거나 파일에 쓸 수 없어 ?로 바꾼다.
     tail이면 뒤쪽을 남긴다(긴 경로에서 파일 이름이 보이게).
     """
-    kept = "".join(ch for ch in str(text) if unicodedata.category(ch) not in ("Cc", "Cf", "Zl", "Zp"))
+    kept = "".join(
+        "?" if unicodedata.category(ch) == "Cs" else ch
+        for ch in str(text) if unicodedata.category(ch) not in ("Cc", "Cf", "Zl", "Zp")
+    )
     if len(kept) > limit:
         kept = "…" + kept[len(kept) - limit + 1:] if tail else kept[: limit - 1] + "…"
     return kept

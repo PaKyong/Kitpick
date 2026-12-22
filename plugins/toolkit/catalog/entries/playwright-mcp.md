@@ -8,7 +8,7 @@ verdict: watch
 evidence: multiple
 summary: 클로드가 브라우저를 열어 버튼을 누르고 글자를 넣어 보면서 웹 화면이 제대로 동작하는지 직접 확인하게 해 주는 Microsoft의 MCP 도구
 install: claude plugin install playwright@claude-plugins-official
-grants: 브라우저를 열고, 누르고, 입력하고, 화면 구조를 읽는 도구들이 생긴다. 기본 도구에는 내 컴퓨터에서 임의의 코드를 실행할 수 있는 것(browser_run_code_unsafe), 페이지 안에서 자바스크립트를 돌리는 것, 내 컴퓨터의 파일을 올리는 것, 화면을 그림 파일로 찍는 것도 들어 있다. 띄울 때 npm의 최신판(@playwright/mcp@latest)을 받아 내 컴퓨터에서 돌린다. 공식 목록의 플러그인 폴더에는 MCP 설정 파일 하나뿐이고 훅은 없다
+grants: 클로드가 브라우저를 열고, 누르고, 입력하고, 화면 구조를 읽게 하는 MCP 서버(클로드에 도구를 더해 주는 프로그램)가 생긴다. 띄울 때 npm에서 그때의 최신판을 받아 내 컴퓨터에서 돌리므로, 어제와 오늘 도는 프로그램이 다를 수 있다. 기본 도구에는 내 컴퓨터에서 임의의 코드를 실행할 수 있는 것(browser_run_code_unsafe), 페이지 안에서 자바스크립트를 돌리는 것, 내 컴퓨터의 파일을 올리는 것도 있다. 연 페이지 안의 글이 클로드에게 엉뚱한 일을 시킬 수 있다. 로그인한 상태가 평소 브라우저와 따로인 전용 프로필에 계속 남는다(--isolated 옵션으로 띄우면 매번 빈 프로필로 시작한다). 자동 실행 규칙(훅)은 없다
 scope: project
 sources:
   - https://github.com/microsoft/playwright-mcp

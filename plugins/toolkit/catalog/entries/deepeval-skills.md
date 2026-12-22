@@ -8,7 +8,7 @@ verdict: watch
 evidence: single
 summary: 공개 소스 평가 도구 DeepEval로 내 AI 앱이나 에이전트의 평가 세트를 만들고, 테스트로 돌리고, 실패를 보고 고치는 과정을 클로드가 대신 차려 주는 스킬 묶음
 install: claude plugin install deepeval@claude-plugins-official
-grants: 스킬 3개(deepeval, deepeval-tracing, deepeval-otel)가 생긴다. 관련 작업이면 클로드가 알아서 읽는다. 자동 실행 규칙(훅)과 MCP 서버 설정은 없다. 스킬은 내 프로젝트에 deepeval 파이썬 꾸러미를 깔고 쓰게 하는데, 이 꾸러미는 기본으로 사용 통계를 PostHog(분석 서비스)로 보낸다. 채점과 문제 만들기에 AI 모델을 따로 부르므로 그 비용이 든다. deepeval-tracing과 deepeval-otel 두 스킬은 앱의 추적 기록을 Confident AI(만든 회사의 클라우드)로 보내도록 코드를 고치는 스킬이다. 중심 스킬도 처음 질문에서 "무료"라며 평가 결과를 Confident AI로 보내자고 권한다. 실제로 보내려면 로그인(`deepeval login`)이나 Confident AI API 키가 있어야 한다
+grants: 스킬이 내 프로젝트에 deepeval 파이썬 꾸러미를 깔게 하는데, 이 꾸러미는 기본으로 사용 통계를 바깥 분석 서비스(PostHog)로 보낸다(환경 변수 DEEPEVAL_TELEMETRY_OPT_OUT=1 로 끈다. 무엇을 보내는지는 자세히 확인하지 못함). 앱에 모델 호출 기록을 남기는 코드를 넣고, 그 기록과 평가 결과를 Confident AI(DeepEval을 만든 회사)의 클라우드로 보내도록 이끈다(실제로 보내려면 로그인이나 API 키가 필요하다). 시험 파일을 만들어 커밋하고, 시험을 돌려 실패를 고치는 일을 기본 5번 되풀이한다. 채점과 문제 만들기에 AI 모델을 따로 불러 돌릴 때마다 비용이 든다. 스킬 3개가 생기고, 관련 작업이면 클로드가 알아서 읽는다. 훅과 MCP 서버 설정은 없다
 scope: project
 sources:
   - https://github.com/confident-ai/deepeval/tree/main/skills

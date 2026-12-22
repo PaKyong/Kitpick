@@ -27,6 +27,9 @@ VERDICT_ORDER = tuple(catalog.VERDICTS)
 # `주인/저장소` 꼴의 GitHub 줄임 주소. 앞은 GitHub 사용자 이름 꼴, 뒤는 저장소 이름 꼴.
 REPO_SHORTHAND = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*$")
 SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://")
+# 클로드 코드 공식 문서. 같은 쪽이 언어마다(`docs/ko/…`), 그리고 글 원본(`….md`)과 브라우저용으로 따로 있다.
+DOCS_HOST = "code.claude.com"
+DOCS_LANGUAGE = re.compile(r"^docs/[A-Za-z]{2}(?:-[A-Za-z]{2,4})?/")
 
 
 class AskError(Exception):
@@ -38,6 +41,8 @@ def normalize_link(text: str) -> str:
 
     앞의 http(s)://, 주소의 www., 뒤의 #…, /, .git을 뗀다. 물음표 뒤의 값은 utm_으로 시작하는 것만 뺀다.
     주소(호스트)는 소문자로. github.com은 경로도 소문자로(다른 곳은 대소문자가 뜻을 가질 수 있어 그대로 둔다).
+    클로드 코드 공식 문서는 어느 언어로 보든, 끝에 .md가 있든 없든 같은 쪽이라 영어 주소, .md 없는 꼴로 맞춘다.
+    물음표 뒤의 값도 쪽을 바꾸지 않으므로 모두 뺀다.
     """
     text = SCHEME.sub("", text.strip()).split("#", 1)[0]
     path, _, query = text.partition("?")
@@ -50,6 +55,9 @@ def normalize_link(text: str) -> str:
         rest = rest[:-4].rstrip("/")
     if host == "github.com":
         rest = rest.lower()
+    elif host == DOCS_HOST:
+        rest = DOCS_LANGUAGE.sub("docs/en/", rest).removesuffix(".md")
+        query = ""
     kept = [part for part in query.split("&") if part and not part.lower().startswith("utm_")]
     link = f"{host}/{rest}" if rest else host
     return f"{link}?{'&'.join(kept)}" if kept else link

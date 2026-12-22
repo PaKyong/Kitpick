@@ -8,7 +8,7 @@ evidence: multiple
 summary: 디자인 도구 피그마의 시안에서 배치, 색, 글꼴, 부품 정보를 클로드가 직접 읽어 와서 그대로 화면 코드를 짜게 해 주는 피그마 공식 플러그인
 start: 피그마에서 옮길 프레임이나 레이어의 링크를 복사해 대화에 붙이고 "Sidebar.jsx를 이 시안에 맞게 고쳐 줘"처럼 말한다
 install: claude plugin install figma@claude-plugins-official
-grants: 피그마가 운영하는 바깥 서버(mcp.figma.com)에 연결하는 MCP 설정과 스킬 묶음이 생긴다(확인한 날 저장소의 skills 폴더에 18개). 시안을 읽는 도구와 피그마 파일에 그려 넣는 도구가 들어 있다. 저장소 맨 위에 훅, 명령, 에이전트 폴더는 없다
+grants: 피그마가 운영하는 바깥 MCP 서버(클로드에 도구를 더해 주는 프로그램, mcp.figma.com)에 연결하는 설정과 스킬 묶음이 생긴다. 클로드가 시안을 읽을 뿐 아니라 내 피그마 파일에 그려 넣어 바꿀 수도 있다. 그려 넣기는 지금 베타라 무료지만 나중에는 쓴 만큼 돈을 받는다고 적혀 있고, 그림 만들기 같은 일부 도구는 따로 사는 피그마 AI 크레딧을 쓴다. 읽기는 횟수 제한이 있어 무료 요금제나 보기 전용 자리(View, Collab)로는 한 달에 많아야 20번쯤이다. 저장소 맨 위에 자동 실행 규칙(훅), 명령, 에이전트 폴더는 없다
 scope: project
 sources:
   - https://github.com/figma/mcp-server-guide

@@ -8,7 +8,7 @@ verdict: watch
 evidence: single
 summary: 맥에 깔린 Xcode(애플의 앱 개발 프로그램)가 직접 만들어 내놓는 플러그인. 클로드가 Xcode를 통해 앱을 빌드·테스트하고, 화면 미리보기를 그리고, 애플 개발 문서를 찾게 해 준다
 install: 사람이 자기 터미널에서 claude plugin install xcode@claude-plugins-official (클로드가 대신 깔 수 없다)
-grants: 내용물이 내 맥의 Xcode 판에 따라 달라진다. Xcode 27.2에서 들여다본 글 기준으로 스킬 16개와 MCP 서버 하나(xcrun mcpbridge, 도구 54개)가 생기고 훅은 없다. 깔 때와 그 뒤 세션마다 한 번 xcrun agent plugin path 명령이 돈다. 세션마다 약 4,463토큰이 더 실린다고 한다. 도구 중 GetTopCrashIssues 는 애플의 앱 충돌 보고 서비스에서 내 앱의 충돌 기록을 가져온다(바깥 연결). 프로젝트 범위로 깔면 저장소에 올리는 설정 파일(.claude/settings.json)에 적혀서 그 저장소의 모든 사람에게 켜진다
+grants: 깔 때와 그 뒤 세션마다 한 번, 내 맥의 Xcode가 플러그인 폴더를 만드는 명령이 돈다. 그래서 내용물이 Xcode 판에 따라 달라진다. 폴더를 열어 본 한 사람의 글로는 스킬 16개와 MCP 서버(클로드에 도구를 더해 주는 프로그램) 하나가 생기고 자동 실행 규칙(훅)은 없다. 파일을 휴지통으로 옮기는 도구, 돌고 있는 디버거에 명령을 보내는 도구, 애플 서비스에서 내 앱의 충돌 기록을 가져오는 도구(바깥 연결)가 있다. 세션마다 클로드가 읽는 글이 약 4,463토큰 늘어난다고 한다. 클로드가 Xcode 도구를 쓰는 것은 Xcode 설정의 Intelligence에서 막을 수 있다. 프로젝트 범위로 깔면 저장소 설정 파일에 적혀 팀 모두에게 켜진다(나만 쓰려면 --scope local)
 scope: project
 sources:
   - https://github.com/anthropics/claude-plugins-official/blob/main/.claude-plugin/marketplace.json

@@ -8,7 +8,7 @@ evidence: official
 summary: 클로드가 워드, 파워포인트, 엑셀, PDF 파일을 만들고 고칠 때 따르는 Anthropic의 작업 안내문 묶음. claude.ai 계정으로 로그인해 쓰면 같은 일을 하는 스킬이 대개 이미 있어, API 키 등으로 쓸 때 깐다
 start: 따로 부를 것은 없다. "이 분석 결과로 표 3개와 그림 2개가 들어간 워드 보고서를 만들어 줘"처럼 파일 형식을 말하면 클로드가 알아서 꺼내 쓴다
 install: 먼저 클로드 안에서 /skills를 쳐서 claude.ai sync 아래에 필요한 스킬(docx, pptx, xlsx, pdf)이 있으면 깔지 않는다. claude.ai 계정으로 로그인했는데 안 보이면 클로드를 최신 판으로 올려 다시 켜고, claude.ai의 스킬 설정에서 켜져 있는지 본다. API 키 등으로 써서 들어오지 않으면 클로드 안에서 /plugin marketplace add anthropics/skills 다음에 /plugin install document-skills@anthropic-agent-skills
-grants: 부를 때만 동작한다. 스킬 4개(docx, pptx, xlsx, pdf)가 생기고, 대화에 "워드 문서", "발표 자료", ".pdf" 같은 말이 나오면 클로드가 알아서 꺼내 쓴다. 자동 실행 규칙(훅)과 MCP 서버 설정은 저장소에서 보이지 않았다. 스킬 안의 파이썬·노드 스크립트를 클로드가 내 컴퓨터에서 실행하고, 필요한 꾸러미가 없으면 npm install이나 pip install로 받으라고 적혀 있다
+grants: 스킬 4개(docx, pptx, xlsx, pdf)가 생기고, 대화에 "워드 문서", "발표 자료", ".pdf" 같은 말이 나오면 부르지 않아도 클로드가 꺼내 써서 문서 파일을 만들고 고친다. 이때 스킬 안의 파이썬·노드 스크립트를 내 컴퓨터에서 실행하고, 필요한 꾸러미가 없으면 npm install이나 pip install로 내려받아 설치하려 한다. 자동 실행 규칙(훅)과 MCP 서버 설정은 저장소에서 보이지 않았다. claude.ai 계정의 문서 스킬이 이미 들어와 있으면 같은 일을 하는 스킬이 둘씩 생겨 대화 자리를 더 차지한다
 scope: user
 sources:
   - https://github.com/anthropics/skills

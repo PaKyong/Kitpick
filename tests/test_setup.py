@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -15,6 +16,7 @@ CATALOG = ROOT / "plugins" / "toolkit" / "catalog"
 sys.path.insert(0, str(ROOT / "plugins" / "toolkit" / "scripts"))
 
 import catalog  # noqa: E402
+import merge_settings  # noqa: E402
 import scan  # noqa: E402
 import setup  # noqa: E402
 from setup import (  # noqa: E402
@@ -189,17 +191,84 @@ class InstallTextTest(unittest.TestCase):
 
 
 class InstalledPluginsTest(unittest.TestCase):
-    def test_installed_plugins_reads_ids_by_scope(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            here = str(Path(tmp).resolve())
-            listing = [
-                {"id": "a@m", "scope": "user"},
-                {"id": "b@m", "scope": "project", "projectPath": here},
-                {"id": "c@m", "scope": "project", "projectPath": "/somewhere/else"},
-                {"id": "d@m", "scope": "local", "projectPath": here},
-            ]
-            found = installed_plugins(Path(tmp), runner=fake_runner(json.dumps(listing)))
-        self.assertEqual(found, {"a@m", "b@m", "d@m"})
+    """installed_plugins는 (켜진 것, 깔렸지만 꺼진 것)을 준다."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.dir = Path(self._tmp.name).resolve()
+
+    def read(self, project, *rows):
+        return installed_plugins(project, runner=fake_runner(json.dumps(rows)))
+
+    def test_every_scope_that_reaches_this_project_counts(self):
+        here = str(self.dir)
+        on, off = self.read(
+            self.dir,
+            {"id": "user@m", "scope": "user", "enabled": True},
+            {"id": "company@m", "scope": "managed", "enabled": True},
+            {"id": "account@synced", "scope": "synced", "enabled": True},
+            {"id": "project@m", "scope": "project", "enabled": True, "projectPath": here},
+            {"id": "local@m", "scope": "local", "enabled": True, "projectPath": here},
+        )
+        self.assertEqual(on, {"user@m", "company@m", "account@synced", "project@m", "local@m"})
+        self.assertEqual(off, set())
+
+    def test_turned_off_is_kept_apart(self):
+        on, off = self.read(
+            self.dir,
+            {"id": "user@m", "scope": "user", "enabled": False},
+            {"id": "account@synced", "scope": "synced", "enabled": False},
+            {"id": "project@m", "scope": "project", "enabled": False, "projectPath": str(self.dir)},
+            # 두 번 깔린 것은 한쪽이라도 켜져 있으면 켜진 것이다
+            {"id": "twice@m", "scope": "local", "enabled": False, "projectPath": str(self.dir)},
+            {"id": "twice@m", "scope": "user", "enabled": True},
+        )
+        self.assertEqual((on, off), ({"twice@m"}, {"user@m", "account@synced", "project@m"}))
+
+    def test_other_projects_do_not_count(self):
+        """다른 프로젝트에 깔린 것은 꺼져 있든, 이 프로젝트 설정에 켜라고 적혀 있든 여기에는 안 깔린 것이다."""
+        got = self.read(
+            self.dir,
+            {"id": "a@m", "scope": "project", "enabled": False, "projectPath": "/somewhere/else"},
+            {"id": "b@m", "scope": "project", "enabled": True, "projectPath": "/somewhere/else"},
+            {"id": "c@m", "scope": "project", "enabled": True},
+        )
+        self.assertEqual(got, (set(), set()))
+
+    def test_listing_without_enabled_field_counts_as_on(self):
+        self.assertEqual(self.read(self.dir, {"id": "a@m", "scope": "user"}), ({"a@m"}, set()))
+
+    @unittest.skipUnless(shutil.which("git"), "git이 없다")
+    def test_other_folders_of_the_same_repo(self):
+        """클로드 코드는 켜져 있으면 같은 저장소의 하위 폴더나 다른 작업 폴더(worktree)에 깔린 것도 불러온다."""
+        def git(*args):
+            # 이 컴퓨터의 git 설정(커밋 서명, 전역 훅 등)에 따라 결과가 달라지지 않게 한다
+            plain = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args], check=True,
+                           capture_output=True, env=plain)
+
+        main, tree = self.dir / "main", self.dir / "tree"
+        git("init", str(main))
+        for part in ("one", "two"):
+            (main / part).mkdir()
+            (main / part / "x").write_text("x", encoding="utf-8")
+        git("-C", str(main), "add", "-A")
+        git("-C", str(main), "commit", "-m", "x")
+        git("-C", str(main), "worktree", "add", str(tree))
+        rows = [
+            {"id": "on@m", "scope": "project", "enabled": True, "projectPath": str(main)},
+            {"id": "on-below@m", "scope": "local", "enabled": True, "projectPath": str(main / "one")},
+            {"id": "off@m", "scope": "local", "enabled": False, "projectPath": str(main)},
+            {"id": "unnamed@m", "scope": "project", "enabled": False, "projectPath": str(main)},
+        ]
+        for folder in (main / "two", tree, tree / "one"):
+            self.assertEqual(self.read(folder, *rows), ({"on@m", "on-below@m"}, {"off@m"}), folder)
+        # project 범위로 깔린 것은 이 폴더의 설정에 적혀 있을 때만 여기서 꺼 둔 것이다
+        (tree / ".claude").mkdir()
+        (tree / ".claude" / "settings.json").write_text('{"enabledPlugins": {"unnamed@m": false}}', encoding="utf-8")
+        self.assertEqual(self.read(tree, *rows)[1], {"off@m", "unnamed@m"})
+        self.assertEqual(self.read(main / "two", *rows)[1], {"off@m"})
 
     def test_installed_plugins_none_when_cli_fails(self):
         cases = [
@@ -215,11 +284,13 @@ class InstalledPluginsTest(unittest.TestCase):
 class DetailsTest(unittest.TestCase):
     def test_details_returns_install_fields(self):
         entries = [entry("a", ["docs"], kind="plugin", install="claude plugin install a@m", scope="project")]
+        entries[0]["grants"] = "훅이 하나 돈다"
         [row] = details(entries, ["a"])
         self.assertEqual(row["install"], "claude plugin install a@m")
         self.assertEqual(row["install_command"], "claude plugin install a@m --scope project")
         self.assertEqual(row["plugin_id"], "a@m")
         self.assertEqual(row["scope"], "project")
+        self.assertEqual(row["grants"], "훅이 하나 돈다")
         self.assertEqual(row["path"], str(Path("/catalog/entries/a.md")))
         with self.assertRaises(SetupError):
             details(entries, ["nope"])
@@ -241,8 +312,8 @@ class OverlapTest(unittest.TestCase):
         ]
         self.assertEqual(setup.overlaps(entries, ["a", "b"]), [{
             "pair": [
-                {"id": "a", "name": "A", "installed": False, "plugin_id": "a@market"},
-                {"id": "b", "name": "B", "installed": False, "plugin_id": "b@market"},
+                {"id": "a", "name": "A", "installed": False},
+                {"id": "b", "name": "B", "installed": False},
             ],
             "notes": [{"from": "a", "text": "B: 같은 목적이다. 둘을 같이 깔면 겹친다."}],
         }])
@@ -267,8 +338,8 @@ class OverlapTest(unittest.TestCase):
         got = setup.overlaps(entries, ["new"], installed=["old", "other", "gone"])
         self.assertEqual(got, [{
             "pair": [
-                {"id": "new", "name": "NEW", "installed": False, "plugin_id": "new@market"},
-                {"id": "old", "name": "OLD", "installed": True, "plugin_id": "old@market"},
+                {"id": "new", "name": "NEW", "installed": False},
+                {"id": "old", "name": "OLD", "installed": True},
             ],
             "notes": [{"from": "new", "text": "Old: 겹친다."}],
         }])
@@ -346,6 +417,41 @@ class RecommendTest(unittest.TestCase):
         self.assertIsNone(item["installed"])
         self.assertTrue(item["ask"])
 
+    def test_any_of_the_install_ways_counts(self):
+        """까는 길을 여럿 적은 설명 파일은 어느 길로 깔았든 깔린 것이고, 실제로 깔린 id를 준다."""
+        e = plugin("p", ["docs"])
+        e["install"] = "claude plugin install p@own 이나 claude plugin install p@official, 또는 claude plugin install q@own."
+        for ids, found in (({"p@official"}, "p@official"), ({"q@own"}, "q@own"), ({"q@synced"}, "q@synced")):
+            item = by_id(self.build([e], installed=ids))["p"]
+            self.assertEqual((item["status"], item["plugin_id"]), ("installed", found))
+        self.assertEqual(by_id(self.build([e], installed={"p@other"}))["p"]["status"], "new")
+
+    def test_plugin_synced_from_account_is_installed(self):
+        """claude.ai 계정에서 내려온 것은 `이름@synced`로 나온다. 클로드 코드는 이름이 같으면 하나만 돌린다."""
+        item = by_id(self.build([plugin("p", ["docs"])], installed={"p@synced"}))["p"]
+        self.assertEqual((item["status"], item["ask"], item["plugin_id"]), ("installed", False, "p@synced"))
+        item = by_id(self.build([plugin("p", ["docs"])], installed={"p@synced", "p@market"}))["p"]
+        self.assertEqual(item["plugin_id"], "p@market")
+        item = by_id(self.build([plugin("p", ["docs"])], installed={"pp@synced", "p@other"}))["p"]
+        self.assertEqual((item["status"], item["plugin_id"]), ("new", None))
+
+    def test_turned_off_plugin_is_not_asked(self):
+        state = empty_state()
+        state["decisions"] = {"p": "accepted"}
+        for off in ({"p@market"}, {"p@synced"}):
+            result = build_recommendations(
+                [plugin("p", ["docs"])], CATEGORIES, ["docs"], state, set(), True, off=off
+            )
+            item = by_id(result)["p"]
+            self.assertEqual((item["status"], item["ask"], item["installed"]), ("off", False, False))
+            self.assertEqual({item["plugin_id"]}, off)
+        # 내 것은 껐지만 계정에서 온 것이 켜져 있으면 쓰는 중이다
+        result = build_recommendations(
+            [plugin("p", ["docs"])], CATEGORIES, ["docs"], state, {"p@synced"}, False, off={"p@market"}
+        )
+        self.assertEqual(by_id(result)["p"]["plugin_id"], "p@synced")
+        self.assertEqual(by_id(result)["p"]["status"], "installed")
+
     def test_accepted_not_asked_but_pending_if_not_installed(self):
         state = empty_state()
         state["decisions"] = {"p": "accepted", "m": "accepted"}
@@ -394,7 +500,7 @@ class RecommendTest(unittest.TestCase):
         [docs] = [c for c in self.build(entries)["categories"] if c["id"] == "docs"]
         self.assertEqual([[i["id"] for i in docs[k]] for k in ("recommended", "try", "watch")], [["r"], ["t"], ["w"]])
         for item in docs["recommended"] + docs["try"] + docs["watch"]:
-            self.assertEqual(set(item), {"id", "name", "kind", "verdict", "summary", "installed", "status", "ask"})
+            self.assertEqual(set(item), {"id", "name", "kind", "verdict", "summary", "installed", "plugin_id", "status", "ask"})
 
     def test_upgrade_by_grade(self):
         state = empty_state()
@@ -508,6 +614,25 @@ class RenderTest(unittest.TestCase):
         # 분야마다 따로 두지 않고 깔 것 묶음 끝에 한 줄로
         self.assertEqual(lines[-3:], ["- **1** [문서·콘텐츠] P — p 설명", "", "설치됨: I, J"])
         self.assertEqual((view["numbers"], view["installed"]), (["p"], ["i", "j"]))
+        self.assertEqual(view["installed_ids"], {"i": "i@market", "j": "j@market"})
+
+    def test_turned_off_lines_say_how_to_turn_on(self):
+        entries = [plugin("i", ["docs"]), plugin("o", ["docs"]), plugin("s", ["planning"], "watch"), plugin("p", ["docs"])]
+        result = build_recommendations(
+            entries, CATEGORIES, ["docs"], empty_state(), {"i@market"}, False, off={"o@market", "s@synced"}
+        )
+        view = setup.render(result)
+        self.assertTrue(view["text"].endswith("\n".join([
+            "설치됨: I",
+            "",
+            "깔려 있지만 꺼짐 (다시 쓰려면 적힌 명령을 터미널에서 실행한다):",
+            "",
+            "- O — `claude plugin enable o@market`",
+            "- S — `claude plugin enable s@synced`",
+        ])), view["text"])
+        self.assertEqual((view["numbers"], view["declinable"], view["installed"]), (["p"], ["p"], ["i"]))
+        self.assertEqual(view["installed_ids"], {"i": "i@market"})
+        self.assertEqual(view["off_ids"], {"o": "o@market", "s": "s@synced"})
 
     def test_declinable(self):
         state = empty_state()
@@ -525,13 +650,17 @@ class RenderTest(unittest.TestCase):
         state = empty_state()
         state["decisions"] = {"a": "accepted", "d": "declined", "p": "accepted"}
         state["seen"] = {"a": "recommended", "d": "recommended", "p": "recommended", "u": "watch"}
-        entries = [entry("a", ["docs"]), entry("d", ["docs"]), plugin("p", ["docs"]), entry("u", ["docs"], "try")]
-        text = self.view(entries, state=state, installed=set(), show_all=True)["text"]
+        entries = [entry("a", ["docs"]), entry("d", ["docs"]), plugin("p", ["docs"]), entry("u", ["docs"], "try"),
+                   entry("t", ["docs"], kind="template")]
+        text = setup.render(build_recommendations(
+            entries, CATEGORIES, ["docs"], state, set(), True, templates={"t": "partial"}
+        ))["text"]
         for name, note in (
             ("A", "(지난번에 고름)"),
             ("D", "(지난번에 거절함)"),
             ("P", "(지난번에 골랐는데 아직 안 깔림)"),
             ("U", "(새로 올라감)"),
+            ("T", "(규칙 일부가 아직 안 들어 있음)"),
         ):
             [line] = [l for l in text.splitlines() if f" {name} — " in l]
             self.assertTrue(line.endswith(note), line)
@@ -556,6 +685,71 @@ class RenderTest(unittest.TestCase):
         self.assertEqual(len(view["numbers"]), 12 * len(CATEGORIES))
         numbers = [int(n) for n in re.findall(r"\*\*(\d+)\*\*", view["text"])]
         self.assertEqual(numbers, list(range(1, 12 * len(CATEGORIES) + 1)))
+
+
+class TemplateTest(unittest.TestCase):
+    """권한 설정 틀은 플러그인이 아니라 프로젝트의 .claude/settings.json과 견주어 들어갔는지 본다."""
+
+    ID = "permission-template"
+    GUARD = json.loads((ROOT / "plugins/toolkit/templates/project/permissions-guard.json").read_text(encoding="utf-8"))
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.project = Path(self._tmp.name)
+
+    def write_settings(self, text):
+        path = self.project / ".claude" / "settings.json"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def status(self, decision=None, seen=False, show_all=False):
+        """(상태, 물을지)"""
+        state = empty_state()
+        if decision:
+            state["decisions"] = {self.ID: decision}
+        if decision or seen:
+            state["seen"] = {self.ID: "recommended"}
+        result = build_recommendations(
+            [entry(self.ID, ["security"], kind="template", install="틀을 합친다")],
+            CATEGORIES, [], state, None, show_all, templates=setup.template_states(self.project),
+        )
+        item = by_id(result)[self.ID]
+        return item["status"], item["ask"]
+
+    def test_no_rules_yet(self):
+        self.assertEqual(self.status(), ("new", True))
+        self.assertEqual(self.status("accepted"), ("pending", True))
+        self.assertEqual(self.status("declined"), ("declined", False))
+        self.write_settings('{"model": "opus"}')
+        self.assertEqual(self.status("accepted"), ("pending", True))
+
+    def test_all_guard_rules_mean_installed(self):
+        self.write_settings(json.dumps({"model": "opus", **self.GUARD}))
+        for decision in (None, "accepted", "declined"):
+            self.assertEqual(self.status(decision, show_all=True), ("installed", False), decision)
+
+    def test_missing_rules_are_asked_again_unless_declined(self):
+        """옛 틀을 넣은 프로젝트에는 새로 생긴 규칙을 알린다. 거절한 사람에게는 다시 묻지 않는다."""
+        rules = json.loads(json.dumps(self.GUARD))
+        rules["permissions"]["deny"].remove("Read(!**/.env.example)")
+        self.write_settings(json.dumps(rules))
+        self.assertEqual(self.status("accepted"), ("partial", True))
+        self.assertEqual(self.status(seen=True), ("partial", True))
+        self.assertEqual(self.status("declined"), ("declined", False))
+
+    def test_unreadable_settings_are_unknown(self):
+        for text in ('{"permissions": ', "[]", '{"permissions": {"deny": "x"}}'):
+            self.write_settings(text)
+            self.assertEqual(setup.template_states(self.project), {}, text)
+            self.assertEqual(self.status("accepted"), ("accepted", False), text)
+        (self.project / ".claude" / "settings.json").write_bytes(b'{"x": "\xb0"}')
+        self.assertEqual(setup.template_states(self.project), {})
+
+    def test_template_id_is_in_the_catalog(self):
+        _, entries, _ = catalog._load(CATALOG)
+        templates = {e["id"] for e in entries if e["kind"] == "template"}
+        self.assertEqual(set(setup.TEMPLATE_RULES), templates)
 
 
 class MatchedTest(unittest.TestCase):
@@ -725,6 +919,7 @@ class GuideTest(unittest.TestCase):
         m["sources"] = ["https://m.example"]
         p = plugin("p", ["docs"])
         p["start"] = "p 시작"
+        p["grants"] = "훅이 하나 돈다"
         got = setup.guide([m, p], CATEGORIES, ["docs"], empty_state(), ["p"], None, "2026-12-08")
         lines = got["text"].splitlines()
         self.assertEqual(lines[0], "# 이 프로젝트의 클로드 코드 안내")
@@ -733,7 +928,7 @@ class GuideTest(unittest.TestCase):
             "고른 분야: 문서·콘텐츠. 늘 같이 보는 분야: 기획·설계, 코드 품질, git·협업, 보안, 클로드 설정, 팀·역할 나누기와 자동화.",
             "항목마다 더 알고 싶으면 `/toolkit:ask 이름`으로 물어본다.",
             "## 고른 도구 (1개)", "이미 깔았으면 까는 법은 건너뛴다.", "### P · 플러그인 · 추천", "p 설명",
-            "- 시작: p 시작", "- 까는 법: `claude plugin install p@market`",
+            "- 시작: p 시작", "- 깔면 생기는 일: 훅이 하나 돈다", "- 까는 법: `claude plugin install p@market`",
             "## 깔 것 없이 쓰는 법 (1개)", "### 문서·콘텐츠", "- **M** · 추천 — m 설명",
             "  - 시작: `/m` 친다", "  - 본거지: https://m.example",
         ):
@@ -743,6 +938,13 @@ class GuideTest(unittest.TestCase):
         self.assertEqual((got["tools"], got["methods"]), (1, 1))
         self.assertNotIn("깔림", got["text"])
         self.assertTrue(got["text"].endswith("\n"))
+
+    def test_guide_text_skips_missing_grants(self):
+        p = plugin("p", ["docs"])
+        p.pop("grants", None)
+        got = setup.guide([p], CATEGORIES, ["docs"], empty_state(), ["p"], None, "2026-12-08")
+        self.assertEqual(got["tools"], 1)
+        self.assertNotIn("깔면 생기는 일", got["text"])
 
     def test_guide_text_matched_new_and_watch(self):
         state = empty_state()
@@ -954,11 +1156,36 @@ class CommandLineTest(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.project = Path(self._tmp.name)
 
-    def run_main(self, *args):
+    def run_main(self, *args, runner=None):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            code = setup.main([str(a) for a in args], runner=fake_runner(error=FileNotFoundError("claude")))
+            code = setup.main([str(a) for a in args], runner=runner or fake_runner(error=FileNotFoundError("claude")))
         return code, out.getvalue()
+
+    def test_recommend_cli_knows_what_is_already_here(self):
+        """진짜 목록으로: 계정에서 온 것, 꺼 둔 것, 규칙이 다 든 권한 틀은 번호를 받지 않는다."""
+        settings = self.project / ".claude" / "settings.json"
+        settings.parent.mkdir()
+        shutil.copy(ROOT / "plugins/toolkit/templates/project/permissions-guard.json", settings)
+        listing = [
+            {"id": "superpowers@synced", "scope": "synced", "enabled": True},
+            {"id": "security-guidance@claude-plugins-official", "scope": "user", "enabled": False},
+        ]
+        args = ("recommend", "--project", self.project, "--categories", "")
+        code, out = self.run_main(*args, runner=fake_runner(json.dumps(listing)))
+        self.assertEqual(code, 0, out)
+        result = json.loads(out)
+        self.assertEqual(result["warnings"], [])
+        self.assertEqual(set(result["installed"]), {"superpowers", "permission-template"})
+        self.assertEqual(result["installed_ids"], {"superpowers": "superpowers@synced"})
+        self.assertFalse({"superpowers", "security-guidance", "permission-template"} & set(result["numbers"]))
+        self.assertIn("`claude plugin enable security-guidance@claude-plugins-official`", result["text"])
+        # 플러그인은 확인하지 못해도 권한 틀은 파일만 보면 안다
+        result = json.loads(self.run_main(*args)[1])
+        self.assertEqual(result["installed"], ["permission-template"])
+        # 확인하지 말라고 하면 둘 다 보지 않는다
+        result = json.loads(self.run_main(*args, "--no-installed-check")[1])
+        self.assertEqual(result["installed"], [])
 
     def test_details_cli_reports_overlaps(self):
         code, out = self.run_main("details", "--ids", "feature-dev", "--installed", "superpowers,nope")
@@ -979,7 +1206,8 @@ class CommandLineTest(unittest.TestCase):
         result = json.loads(out)
         self.assertEqual(
             set(result),
-            {"previous_categories", "chosen", "warnings", "text", "numbers", "declinable", "installed", "method_count"},
+            {"previous_categories", "chosen", "warnings", "text", "numbers", "declinable", "installed", "installed_ids",
+             "off_ids", "method_count"},
         )
         self.assertEqual(result["chosen"], ["docs"])
         self.assertEqual(result["previous_categories"], ["docs"])
@@ -1086,6 +1314,25 @@ class CommandLineTest(unittest.TestCase):
         code, out = self.run_main("--catalog", folder, "scan", "--project", self.project, "--all")
         self.assertEqual([m["id"] for m in json.loads(out)["matches"]], ["sentry"])
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "UTF-8이 아닌 파일 이름을 만들 수 있는 곳은 리눅스다")
+    def test_broken_file_names_do_not_stop_any_step(self):
+        """맨 위 폴더 이름, 분야 근거, 안내 문서의 근거까지 깨진 이름이 가는 길을 모두 지난다."""
+        folder = os.fsencode(self.project) + b"/\xb0\xa1"
+        os.mkdir(folder)
+        for name in (b"Dockerfile", b"requirements.txt", b"x.ipynb"):
+            with open(folder + b"/" + name, "wb") as handle:
+                handle.write(b"\xb0\xa1")
+        script = str(ROOT / "plugins" / "toolkit" / "scripts" / "setup.py")
+        for args in (["scan"], ["recommend", "--no-installed-check"], ["record"]):
+            done = subprocess.run(
+                [sys.executable, script, *args, "--project", str(self.project)], capture_output=True, timeout=60
+            )
+            self.assertEqual(done.returncode, 0, (args, done.stderr.decode("utf-8", "replace")))
+        self.assertIn("??/x.ipynb", (self.project / ".claude" / "toolkit-guide.md").read_text(encoding="utf-8"))
+        data = json.loads(self.run_main("scan", "--project", self.project)[1])
+        self.assertIn("??/", data["summary"]["top_level"])
+        self.assertEqual([c["clues"] for c in data["categories"] if c["id"] == "infra"], [["??/Dockerfile"]])
+
     def test_scan_cli_empty_project(self):
         code, out = self.run_main("--catalog", self.signal_catalog(), "scan", "--project", self.project)
         self.assertEqual(code, 0, out)
@@ -1171,6 +1418,18 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertFalse((self.project / ".claude").exists())
 
+    def test_record_cli_does_not_write_through_links(self):
+        """받아 온 저장소에 든 링크를 따라가 프로젝트 밖의 파일을 덮으면 안 된다."""
+        outside = self.project / "outside"
+        outside.write_text("precious", encoding="utf-8")
+        folder = self.project / ".claude"
+        folder.mkdir(exist_ok=True)
+        for name in ("toolkit-guide.md", "toolkit-guide.md.tmp"):
+            (folder / name).symlink_to(outside)
+        self.assertEqual(self.run_main("record", "--project", self.project, "--categories", "")[0], 0)
+        self.assertEqual(outside.read_text(encoding="utf-8"), "precious")
+        self.assertFalse((folder / "toolkit-guide.md").is_symlink())
+
     def test_record_cli_guide_write_fails_keeps_old_state(self):
         args = ("record", "--project", self.project, "--categories", "")
         self.assertEqual(self.run_main(*args)[0], 0)
@@ -1194,14 +1453,14 @@ class CommandLineTest(unittest.TestCase):
         del data["seen"]["plan-mode"]  # 진짜 목록의 공통 분야 방법
         state_path.write_text(json.dumps(data), encoding="utf-8")
         old = state_path.read_bytes()
-        real_replace = setup.os.replace
+        real_replace = merge_settings.os.replace
 
         def fail_state(src, dst):
             if Path(dst).name == "toolkit-setup.json":
                 raise OSError("disk full")
             return real_replace(src, dst)
 
-        with mock.patch.object(setup.os, "replace", side_effect=fail_state):
+        with mock.patch.object(merge_settings.os, "replace", side_effect=fail_state):
             code, out = self.run_main(*args)
         self.assertEqual(code, 1)
         self.assertIn("안내 문서는 썼지만", out)

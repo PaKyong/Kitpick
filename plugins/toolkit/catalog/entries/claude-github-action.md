@@ -7,7 +7,7 @@ verdict: watch
 evidence: multiple
 summary: GitHub의 변경 요청(PR)이나 이슈 댓글에 @claude라고 쓰면 GitHub 서버에서 클로드가 돌아 코드를 읽고, 고치고, 커밋을 올리게 하는 Anthropic의 공식 연결
 install: 클로드 코드 세션에서 /install-github-app (저장소 관리자 권한과 gh 로그인이 필요하다)
-grants: GitHub에 Claude 앱을 깔아 코드·이슈·PR·작업 파일 등에 읽기·쓰기 권한을 주고, 저장소에 인증 비밀값과 작업 파일 둘을 넣는다(@claude에 답하는 claude.yml, PR을 검토하는 claude-code-review.yml. 설치할 때 둘 다 골라져 있다). 그 뒤로 누가 @claude를 부를 때마다 GitHub 서버에서 클로드가 돈다. 검토 작업 파일을 빼지 않았다면 PR이 열리거나 고쳐질 때마다 아무도 부르지 않아도 돈다. 돌 때마다 사용량이 나간다
+grants: GitHub에 Claude 앱을 깔아 코드·이슈·PR 읽기·쓰기를 비롯해 이 기능에 필요한 것보다 넓은 권한을 준다. 저장소의 비밀값 칸에 인증 값(API 키나 구독 토큰)을 넣고, 자동 작업 파일(GitHub 서버에서 언제 무엇을 돌릴지 적은 파일) 둘이 든 PR을 만든다. 그 PR을 합치면 켜진다. claude.yml은 저장소 쓰기 권한이 있는 사람이 @claude를 부를 때마다 돌고, claude-code-review.yml은 PR이 열리거나 고쳐질 때마다 부르지 않아도 돈다(원하지 않으면 설치할 때 뺀다). 남이 쓴 이슈·PR 글에 숨은 지시가 클로드를 움직일 수 있어, 모르는 사람이 글을 올릴 수 있는 저장소는 위험하다. 돌 때마다 클로드 사용량과 GitHub Actions 실행 시간이 나간다
 scope: project
 sources:
   - https://code.claude.com/docs/en/github-actions.md

@@ -7,7 +7,7 @@ verdict: watch
 evidence: multiple
 summary: 역할별 에이전트 19개와 "계획, 요구 정리, 실행, 검증, 고치기" 순서의 팀 절차를 한꺼번에 얹어 주는 커뮤니티 플러그인
 install: 클로드 안에서 /plugin marketplace add https://github.com/Yeachan-Heo/oh-my-claudecode 다음에 /plugin install oh-my-claudecode, 그다음 /omc-setup
-grants: 자동 실행 규칙(훅)이 11가지 시점에 30개 걸린다. 메시지를 보낼 때마다 낱말을 살펴 스킬을 끼워 넣고, 도구를 쓸 때마다 앞뒤로 돌고, 답을 마칠 때 계속할지 판단한다. 권한 확인 창이 뜰 때 읽기 전용으로 보는 명령(ls, git status, 저장소 안 파일 cat, gh pr view 등)은 사람 대신 허락한다. MCP 서버 하나가 같이 뜬다. 에이전트 19개와 스킬 85개(/team 포함)가 생긴다. 설치 뒤 /omc-setup 을 실행하면 CLAUDE.md를 고치고 상태 줄을 건다. 다른 AI 도구(Codex 등) 연결은 골라서 켠다
+grants: 자동 실행 규칙(훅)이 11가지 시점에 30개 걸린다. 메시지를 보낼 때마다 낱말을 살펴 스킬을 끼워 넣고, 도구를 쓸 때마다 앞뒤로 돌고, 답을 마칠 때 계속할지 판단한다. 플러그인이 "읽기만 하는 명령"(ls, git status, 저장소 안 파일 cat, gh pr view 등)이라고 판단하면 묻지 않고 대신 허락한다. MCP 서버(클로드에 도구를 더해 주는 프로그램) 하나가 뜬다. 에이전트 19개와 스킬 85개가 생긴다. /omc-setup 을 실행하면 CLAUDE.md를 고치고 상태 줄을 건다. 이때 컴퓨터 전체를 고르면 ~/.claude/CLAUDE.md를 덮어쓰는 것이 기본값이다(백업은 남긴다). 병렬 일꾼과, 골라서 켜는 다른 AI 도구(Codex 등) 연결은 사용량과 비용이 따로 든다
 scope: project
 sources:
   - https://github.com/Yeachan-Heo/oh-my-claudecode

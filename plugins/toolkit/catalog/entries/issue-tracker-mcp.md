@@ -6,9 +6,9 @@ categories: [git]
 verdict: try
 evidence: single
 summary: Linear나 Jira 같은 이슈 관리 서비스를 클로드에 도구로 붙여서, "ENG-123 이슈 읽고 구현해 줘"처럼 이슈 번호만으로 일을 시키고 이슈를 만들거나 상태를 바꾸게 하는 연결
-start: 세션에서 `/mcp`를 쳐서 브라우저로 로그인한 뒤, "JIRA 이슈 ENG-4521에 적힌 기능을 더하고 GitHub에 PR을 만들어 줘"처럼 이슈 번호로 일을 시킨다
-install: claude mcp add --transport http linear-server --scope project https://mcp.linear.app/mcp (Linear의 경우. 그 뒤 세션에서 /mcp로 로그인한다)
-grants: 바깥 서비스(Linear나 Atlassian의 서버)에 내 계정으로 연결한다. 기본이 읽기·쓰기라 클로드가 이슈를 읽을 뿐 아니라 만들고 고칠 수 있다. 명령으로 붙이면 자동 실행 규칙(훅)이나 새 명령은 생기지 않는다. Atlassian을 플러그인으로 깔면 연결과 함께 스킬 열댓 개가 생긴다(훅은 없다)
+start: 세션에서 `/mcp`를 쳐서 브라우저로 로그인한 뒤, "이슈 ENG-4521에 적힌 기능을 더하고 GitHub에 PR을 만들어 줘"처럼 이슈 번호로 일을 시킨다
+install: claude mcp add --transport http linear-server --scope project https://mcp.linear.app/mcp (Linear의 경우. 읽기만 하게 하려면 주소 끝을 /mcp/readonly 로 바꾼다. 그 뒤 세션에서 /mcp로 로그인한다)
+grants: Linear나 Atlassian(Jira, Confluence)이 운영하는 바깥 MCP 서버(클로드에 도구를 더해 주는 프로그램)에 내 계정으로 연결한다. 기본이 읽기·쓰기라 클로드가 실제 이슈(Atlassian은 문서도)를 읽고, 만들고, 고칠 수 있다. Linear는 읽기 전용 주소로 붙이거나 로그인 화면에서 읽기 전용을 고르면 쓰기를 막을 수 있다. Jira 쪽 읽기 전용 방법은 확인하지 못했다. 이슈에 남이 적은 글이 클로드에게 지시로 읽힐 수 있다. 설치 명령으로 붙이면 프로젝트의 .mcp.json 파일에 적히고(저장소에 올리면 팀도 같이 쓴다), 자동 실행 규칙(훅)이나 새 명령은 생기지 않는다. Atlassian을 플러그인으로 깔면 스킬 열댓 개도 생긴다
 scope: project
 sources:
   - https://code.claude.com/docs/en/mcp.md

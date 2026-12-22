@@ -5,10 +5,10 @@ kind: template
 categories: [claude-config, security]
 verdict: recommended
 evidence: official
-summary: 보통 쓰는 꼴의 푸시는 묻게 하고, 비밀 파일은 클로드의 파일 도구로 읽거나 고치지 못하게 하고, 커밋은 묻지 않게 하는 프로젝트 권한 설정. 완전한 벽은 아니다
+summary: 보통 쓰는 꼴의 푸시는 묻게 하고, 비밀 파일은 클로드의 파일 도구로 읽거나 고치지 못하게 하고, 원하면 커밋은 묻지 않게 하는 프로젝트 권한 설정. 완전한 벽은 아니다
 start: 푸시할 때 확인 창이 뜨면 내용을 보고 허락한다. 허용 목록까지 터미널에서 넣었다면 커밋은 묻지 않고 한다
-install: 세팅 명령(/toolkit:setup)에서 고르면 묻기·금지 규칙은 확인받고 넣고, 허용 목록은 사람이 터미널에서 실행할 명령을 보여 준다. 손으로 할 때는 python3 plugins/toolkit/scripts/merge_settings.py plugins/toolkit/templates/project/permissions-guard.json .claude/settings.json 와 같은 꼴로 permissions-allow.json 을 한 번 더 (없는 규칙만 더한다)
-grants: 보통 쓰는 꼴의 푸시는 자동 모드에서도 묻는다(`git -C . push` 같은 꼴은 못 잡는다). 클로드를 켠 폴더 아래의 .env, .env.*, secrets/ 는 클로드의 파일 도구와 cat 같은 흔한 명령으로 읽지 못하고, 파일 도구로 고치지도 못한다(스크립트로는 읽고 쓸 수 있다). 예시 파일인 .env.example 은 열어 둔다. git add, git commit, 새 브랜치 만들기는 확인 창 없이 실행한다
+install: 세팅 명령(/toolkit:setup)에서 고르면 묻기·금지 규칙은 확인받고 넣는다. 허용 목록은 넣는 명령만 보여 주니, 원하면 사람이 터미널에서 직접 실행한다. 손으로 할 때는 python3 plugins/toolkit/scripts/merge_settings.py plugins/toolkit/templates/project/permissions-guard.json .claude/settings.json 와 같은 꼴로 permissions-allow.json 을 한 번 더 (없는 규칙만 더한다)
+grants: 보통 쓰는 꼴의 푸시는 자동 모드에서도 묻는다(`git -C . push` 같은 꼴은 못 잡는다). .env, .env.*, secrets/ 는 클로드의 파일 도구와 cat 같은 흔한 명령으로 읽지 못하고, 파일 도구로 고치지도 못한다. grep -r이나 스크립트로는 읽힐 수 있고, 터미널 명령으로 쓰는 것은 못 막는다. 예시 파일인 .env.example 은 열어 둔다. 이 설정을 넣은 폴더에서 클로드를 켤 때만 듣는다(하위 폴더에서 켜면 듣지 않는다). 허용 목록은 따로 넣는다. 그것까지 넣으면 git add, git commit, 새 브랜치 만들기는 확인 창 없이 실행하고, 자동 모드의 자동 검토도 거치지 않는다(자동 모드만 쓴다면 넣지 않는 편이 낫다)
 scope: project
 sources:
   - https://code.claude.com/docs/en/permissions
@@ -49,7 +49,7 @@ checked: 2026-12-22
 - **읽기 금지 규칙에는 빈틈이 있다.** 공식 문서에 따르면 이 규칙은 클로드의 파일 읽기 도구와, `cat`·`head`·`tail`·`sed`처럼 클로드가 알아보는 명령에 적용된다. 하지만 그 폴더에서 `grep -r`을 돌리거나 파일을 직접 여는 스크립트를 실행하면 여전히 읽힐 수 있다. `echo A=1 > .env.local` 같은 터미널 명령으로 쓰는 것도 막지 못한다. 쓰기까지 막으려면 `Edit(**/.env)`, `Edit(**/.env.*)`처럼 고치기 금지를 더한다(예시 파일 예외도 `Edit(!**/.env.example)`로 같이 적는다). 그래도 `>`나 `tee`처럼 클로드가 알아보는 꼴만 잡고, 스크립트가 직접 쓰는 것은 못 막는다. 읽기 빈틈을 줄이려면 [샌드박스](bash-sandbox.md)를 켜고 울타리 밖 재시도도 끈다.
 - **푸시 묻기도 빈틈이 있다.** 공식 문서에 따르면 `Bash(git push *)`는 `git -C . push origin main`이나 `git -c ... push` 꼴은 잡지 못하고, 이런 명령 규칙은 "보안 경계가 아니다". 꼭 막아야 하면 GitHub의 브랜치 보호를 같이 쓴다.
 - **`.env.example`만 예외다.** 비밀 파일 금지(`.env.*`) 바로 뒤에 예외 규칙 `Read(!**/.env.example)`을 두었다. `.env.sample`처럼 이름이 다른 예시 파일을 쓰면 같은 꼴로 한 줄 더 적는다. 예외는 같은 설정 파일에서 앞에 적힌 금지 모두에 듣는다. 직접 적어 둔 다른 금지가 `.env.example`을 막고 있었다면 그것도 풀린다. 내 전역 설정(`~/.claude/settings.json`)에도 같은 금지가 있으면 그쪽은 풀리지 않는다.
-- 2026-12-22 전에 이 틀을 넣었다면 `/toolkit:setup`에서 이 틀을 다시 고르거나, 묻기·금지 틀(`permissions-guard.json`)로 합치기 스크립트를 한 번 더 실행한다. 틀을 그대로 썼다면 예외 규칙 하나만 더해진다. `.env.*` 줄을 직접 좁혀 썼다면 그 줄도 다시 들어가니, 스크립트가 먼저 보여 주는 규칙을 보고 정한다.
+- 2026-12-22 전에 이 틀을 넣었다면 `/toolkit:setup`을 다시 실행한다. 이 틀이 "(규칙 일부가 아직 안 들어 있음)"을 달고 나오면 고른다. 또는 묻기·금지 틀(`permissions-guard.json`)로 합치기 스크립트를 한 번 더 실행한다. 틀을 그대로 썼다면 예외 규칙 하나만 더해진다. `.env.*` 줄을 직접 좁혀 썼다면 그 줄도 다시 들어가니, 스크립트가 먼저 보여 주는 규칙을 보고 정한다.
 - 허용 목록은 클로드의 권한을 넓히는 것이라 사람이 터미널에서 합치기 스크립트를 실행해 `y`를 쳐서 넣는다. 파일을 통째로 복사하면 기존 설정이 지워지니 복사하지 않는다.
 - 틀은 두 파일이다. 묻기·금지(`permissions-guard.json`)는 클로드가 확인받고 넣을 수 있고, 허용(`permissions-allow.json`)은 사람이 넣는다. 합치기 스크립트는 기존 설정을 지우지 않고 없는 규칙만 더한다.
 - **자동 모드만 쓴다면 허용 목록은 넣지 않는 편이 낫다.** 원래 확인 창이 거의 안 떠서 얻는 것이 작고, 허용한 명령은 자동 검토를 거치지 않는다. 예를 들어 이미 푸시한 커밋을 `git commit --amend`로 고치는 것은 자동 검토가 막는 일인데, `git commit`을 허용해 두면 그냥 지나갈 수 있다. 묻기와 금지 규칙은 자동 모드에서도 그대로 듣는다.

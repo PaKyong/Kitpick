@@ -8,7 +8,7 @@ verdict: watch
 evidence: official
 summary: Epic Games가 내놓은 플러그인. 언리얼 에디터 안에 들어 있는 MCP 서버에 클로드를 붙여서, 레벨에 물체 놓기, 블루프린트와 머티리얼 만들기, C++ 다시 빌드하기 같은 일을 클로드가 에디터에서 직접 하게 한다
 install: claude plugin install unreal-engine-skills-for-claude-code@claude-plugins-official, 그다음 언리얼 에디터 콘솔에서 ModelContextProtocol.StartServer 와 ModelContextProtocol.GenerateClientConfig ClaudeCode
-grants: 세션을 시작하거나 이어 하거나 대화를 비울 때마다 짧은 셸 스크립트가 돈다. 지금 폴더가 언리얼 프로젝트이면 "언리얼 규칙을 따르고 unreal-mcp 스킬을 쓰라"는 안내문을 끼워 넣고, 아니면 아무것도 넣지 않는다. 스킬 3개가 생긴다(unreal-mcp: 에디터 다루기, create-toolset: 에디터에 새 도구 묶음 만들기, unreal-skill: 에디터 안 AI가 읽을 안내문 만들기). MCP 설정 파일은 플러그인에 들어 있지 않고, 에디터 콘솔 명령으로 프로젝트 최상위에 .mcp.json 을 만든다. 연결되면 내 컴퓨터의 에디터(127.0.0.1:8000)에 붙고, 도구 수백 개 가운데 하나는 에디터 안에서 임의의 파이썬 코드를 실행한다. 에디터 쪽 MCP 기능은 사용 통계 보내기가 기본으로 켜져 있다
+grants: 세션을 시작하거나 이어 하거나 대화를 비울 때마다 스크립트가 돌고, 언리얼 프로젝트이면 언리얼 규칙과 스킬을 따르라는 안내문을 끼워 넣는다. 에디터에 연결하면 클로드가 레벨·블루프린트를 직접 고치고, C++를 다시 빌드하고, 아무 파이썬 코드나 실행할 수 있다. 고친 것을 되돌리지 못할 때도 있다. 연결에 비밀번호가 없어 같은 컴퓨터의 다른 프로그램이나 허용된 주소의 웹 페이지도 에디터 도구를 부를 수 있다. 에디터의 연결 기능은 사용 통계 보내기가 기본으로 켜져 있다(끄려면 ModelContextProtocol.EnableAnalytics 설정을 끈다. 무엇을 보내는지는 확인하지 못함). 두어 시간 만에 사용량이 바닥났다는 글이 있다. 스킬 3개와 프로젝트의 연결 설정 파일(.mcp.json)이 생긴다
 scope: project
 sources:
   - https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin
@@ -55,6 +55,7 @@ checked: 2026-12-07
 - **사용 통계가 기본으로 켜져 있다.** Epic 문서에 `ModelContextProtocol.EnableAnalytics` 설정이 있고 기본값이 켜짐이다. 무엇을 보내는지는 문서에 없다(확인하지 못함).
 - 세션 시작 스크립트는 bash가 있어야 돈다. 윈도우에서는 Git Bash나 WSL이 필요하다. 없으면 안내문만 빠지고 MCP 도구는 그대로 된다.
 - 에디터가 꺼져 있으면 도구가 사라진다. 끊겨도 연결을 유지해 주는 중계 프로그램이 엔진의 실험 폴더에 들어 있다.
+- 스킬 3개는 에디터 다루기(unreal-mcp), 에디터에 새 도구 묶음 만들기(create-toolset), 에디터 안 AI가 읽을 안내문 만들기(unreal-skill)다. 연결 설정 파일(`.mcp.json`)은 플러그인에 들어 있지 않고, 에디터 콘솔에서 `ModelContextProtocol.GenerateClientConfig ClaudeCode`를 치면 프로젝트 최상위에 만들어진다. 연결되면 내 컴퓨터의 에디터(127.0.0.1:8000)에 붙는다.
 
 ## 비슷한 것
 

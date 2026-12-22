@@ -8,7 +8,7 @@ verdict: watch
 evidence: single
 summary: 내 AI 앱이 모델을 부를 때마다 무엇을 넣고 무엇을 받았는지 기록하고(추적), 프롬프트와 평가를 Langfuse라는 서비스에서 관리하도록 클로드가 코드를 고쳐 주는 스킬 묶음
 install: claude plugin install langfuse@claude-plugins-official
-grants: 스킬 2개(langfuse, migrate-to-langfuse)가 생긴다. 자동 실행 규칙(훅)과 MCP 서버 설정은 없다. langfuse 스킬이 켜져 있는 동안은 langfuse.com 문서 읽기와 Langfuse 명령줄 도구의 조회 명령(`npx langfuse-cli api ...`나 `bunx langfuse-cli api ...` 뒤에 `list`, `get`, `--help`, `__schema`가 붙은 것. 공식 목록이 정한 판인 b86532b 커밋 기준)을 묻지 않고 실행하도록 허락이 적혀 있다. 이 명령은 실행할 때 npm에서 꾸러미를 내려받는다. Langfuse 계정과 API 키가 있어야 데이터를 읽고 쓴다
+grants: Langfuse를 쓰지 않는 프로젝트라도 AI 관련 작업이면 langfuse 스킬이 끼어들 수 있다. 이 스킬이 켜져 있는 동안은 langfuse.com 접속(문서 읽기)과 Langfuse 명령줄 도구의 조회 명령을 묻지 않고 실행한다. 이 도구는 실행할 때마다 npm에서 내려받는다. 앱에 기록 남기기(추적)를 넣으면 앱의 입력과 출력이 Langfuse 서버로 간다(서버를 직접 운영할 수도 있다). 데이터를 읽고 쓰려면 Langfuse 계정과 API 키가 있어야 한다. 스킬에 대한 의견을 Langfuse에 보내는 절차가 있지만, 보낼 내용을 보여 주고 허락을 받은 뒤에만 보내라고 적혀 있다. 스킬은 2개(Langfuse 다루기, 다른 서비스에서 옮겨 오기)이고, 훅과 MCP 서버 설정은 없다
 scope: project
 sources:
   - https://github.com/langfuse/skills

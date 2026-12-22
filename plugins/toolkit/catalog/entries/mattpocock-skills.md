@@ -7,7 +7,7 @@ verdict: watch
 evidence: multiple
 summary: 만들기 전에 클로드가 계획의 빈틈을 끝까지 캐묻게 하는 스킬(grill-me)을 비롯해, 요구사항 문서와 작업 표 만들기까지 이어지는 개발 스킬 27개 묶음
 install: claude plugin install mattpocock-skills@claude-plugins-official
-grants: 스킬 27개가 생긴다. 훅과 MCP 설정은 없다. 27개 중 11개는 부르지 않아도 클로드가 스스로 쓸 수 있다. 설정 스킬을 돌리면 CLAUDE.md에 구역을 더하고 docs/agents/ 아래 파일을 만들며 이슈 저장소에 라벨을 만들 수 있다
+grants: 스킬 27개가 생기고, 그중 11개(테스트 먼저 쓰기, 검토 등)는 부르지 않아도 클로드가 스스로 쓸 수 있다. to-spec, to-tickets, wayfinder 스킬은 이슈 저장소(GitHub 이슈 등)에 문서와 작업 표를 올려, 공개 저장소라면 남에게 보인다. grill-with-docs는 용어 풀이와 설계 기록 파일을 고친다. 설정 스킬을 돌리면 CLAUDE.md에 구역을 더하고 docs/agents/ 아래에 파일을 만든다(쓰기 전에 초안을 보여 준다고 되어 있다). 이슈 저장소에 라벨을 만들거나 git 원격 주소를 연결할 수도 있는데, 이때 따로 묻는 단계는 적혀 있지 않다. 캐묻기(grill-me)는 대화 공간을 많이 쓴다. 자동 실행 규칙(훅)과 MCP 설정은 없다
 scope: user
 sources:
   - https://github.com/mattpocock/skills
@@ -58,7 +58,7 @@ Matt Pocock이라는 개발자가 자기가 쓰는 스킬(작업 안내문)을 �
 
 ## 비슷한 것
 
-- [superpowers](superpowers.md): 질문부터 하고 설계 문서를 쓰는 점이 같다. superpowers는 세션을 시작할 때마다 안내문을 끼워 넣어 늘 그렇게 일하게 하고, 이쪽은 부를 때만 한다. 둘 다 깔면 테스트 먼저 쓰기와 검토 스킬까지 겹친다.
+- [superpowers](superpowers.md): 질문부터 하고 설계 문서를 쓰는 점이 같다. superpowers는 세션을 시작할 때마다 안내문을 끼워 넣어 늘 그렇게 일하게 한다. mattpocock-skills는 끼워 넣는 글이 없고, 스킬 27개 중 11개만 클로드가 스스로 부를 수 있다. 둘 다 깔면 테스트 먼저 쓰기와 검토 스킬까지 겹친다.
 - [인터뷰로 요구사항 정리하기](spec-interview.md): 깔지 않고 한 문장으로 시키는 방법. 먼저 이것으로 해 본다.
 - [feature-dev](feature-dev.md): 질문에 더해 설계안 비교와 구현, 검토까지 한 번에 이어 간다.
 - to-tickets가 하는 "작업으로 나누기"는 기본 명령 `/batch`와 목적이 일부 겹친다. `/batch`는 나눈 뒤 바로 일꾼들에게 맡기고, to-tickets는 이슈 저장소에 표로 남긴다.

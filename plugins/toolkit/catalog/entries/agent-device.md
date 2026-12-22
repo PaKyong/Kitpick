@@ -8,7 +8,7 @@ evidence: single
 summary: 클로드가 아이폰 시뮬레이터, 안드로이드 에뮬레이터, 실제 폰에서 앱을 열고 화면에 무엇이 있는지 읽고 누르며 확인하게 해 주는 명령줄 도구. iOS와 안드로이드를 같은 명령으로 다룬다
 start: 클로드에게 "iOS와 안드로이드에서 로그인 흐름을 눌러 보고 단계마다 화면을 남겨 줘"처럼 부탁한다. 손으로 해 보려면 `agent-device open 앱이름 --platform ios`로 앱을 연다
 install: npm install -g agent-device@latest 다음에 agent-device doctor. 사용 안내 스킬은 npx skills add callstack/agent-device
-grants: 터미널에 agent-device 라는 명령이 생긴다. 스킬을 깔면 사용 안내 스킬이 생긴다. MCP 도구로 쓰려면 따로 등록한다(claude mcp add --transport stdio --scope project agent-device -- agent-device mcp). 만든 곳의 안내는 프로젝트 CLAUDE.md에 규칙 글을 붙여 넣으라고 한다. 명령을 사람이 직접 칠 때 npm에 새 판이 있는지 확인한다(AGENT_DEVICE_NO_UPDATE_NOTIFIER=1 로 알림을 끈다). 명령을 받아 도는 뒤쪽 프로그램은 내 컴퓨터 안(127.0.0.1)에서만 연결을 받는다. 사용 기록을 보내는지는 만든 곳의 보안 문서에 언급이 없다. 맥 앱을 다루려면 맥의 손쉬운 사용 권한이 필요하다
+grants: 클로드가 터미널 명령으로 시뮬레이터나 실제 폰의 앱을 열고, 화면을 읽고, 누를 수 있게 된다. 명령은 뒤에서 도는 프로그램을 거친다(내 컴퓨터 안에서 온 연결만 받는다). 화면 캡처, 영상, 로그, 통신 기록을 남길 수 있고, 거기에 로그인 정보나 고객 정보가 섞일 수 있다. 사용 기록을 바깥으로 보내는지는 만든 곳의 보안 문서에 언급이 없다. 사람이 직접 명령을 치면 npm에 새 판이 있는지 확인한다(환경 변수 AGENT_DEVICE_NO_UPDATE_NOTIFIER=1 로 알림을 끈다). 맥 앱을 다루려면 손쉬운 사용 권한이 필요하고, 화면을 찍으려면 화면 기록 권한도 필요할 수 있다. 사용 안내 스킬과 MCP 서버(클로드에 도구를 더해 주는 프로그램)는 따로 더할 때만 생긴다
 scope: project
 sources:
   - https://github.com/callstack/agent-device
@@ -73,6 +73,7 @@ iOS와 안드로이드를 둘 다 만드는 앱(React Native, Expo, Flutter, 또
 - 실제 기기는 기기마다 연결, 서명, 믿기 설정이 따로 필요하다.
 - 상태를 바꾸는 명령은 한 세션 안에서 차례대로 돌려야 한다.
 - 클라우드의 기기를 쓰려면 바깥 기기 대여 서비스가 필요하다.
+- MCP 서버로 쓰려면 따로 등록해야 한다: `claude mcp add --transport stdio --scope project agent-device -- agent-device mcp`
 
 ## 비슷한 것
 

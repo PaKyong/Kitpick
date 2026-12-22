@@ -7,7 +7,7 @@ verdict: watch
 evidence: multiple
 summary: 요구사항 문서, 설계, 작업 목록을 정해진 순서로 파일로 만들고 그 파일대로 구현하게 하는, GitHub가 만든 무료 도구 묶음
 install: uv tool install specify-cli 로 깐 뒤 specify init 프로젝트이름 --integration claude
-grants: 프로젝트에 speckit- 으로 시작하는 스킬 여러 개(.claude/skills/)와 .specify/ 폴더(스크립트 포함)가 생긴다. 스킬 설명은 늘 클로드에게 실린다. 기본 설치는 훅을 만들지 않고 CLAUDE.md도 건드리지 않는다. 확장 기능을 더 깔면 .claude/settings.json에 자동 실행 규칙(훅)이, CLAUDE.md에 관리 구역이 생길 수 있다
+grants: 프로젝트에 speckit- 으로 시작하는 스킬 여러 개와 .specify/ 폴더(스크립트 포함)가 생긴다. 스킬 설명은 늘 클로드에게 실리고, 클로드가 스스로 부를 수도 있다(specify init 명령 뒤에 --integration-options="--no-model-invocation" 을 붙이면 사람이 부를 때만 쓴다). 기능마다 문서 파일이 여럿 생겨 대화 공간이 빨리 찼다는 후기가 있다. 여러 단계를 자동으로 잇는 워크플로 기능을 쓰면 단계마다 클로드를 새로 실행해 사용량이 따로 든다. 기본 설치는 자동 실행 규칙(훅)을 만들지 않고 CLAUDE.md도 건드리지 않지만, 확장 기능을 더 깔면 훅이 생기거나 CLAUDE.md에 글이 들어갈 수 있다. 사용 통계를 바깥으로 보내는지는 확인하지 못함
 scope: project
 sources:
   - https://github.com/github/spec-kit

@@ -7,7 +7,7 @@ verdict: watch
 evidence: multiple
 summary: 바꿀 내용마다 제안, 요구사항 변화, 설계, 작업 목록을 폴더 하나에 쓰고, 끝나면 프로젝트 전체 요구사항 문서에 합쳐 두는 가벼운 무료 도구
 install: npm install -g @fission-ai/openspec@latest 로 깐 뒤 프로젝트 폴더에서 openspec init
-grants: 프로젝트에 openspec/ 폴더와 openspec- 으로 시작하는 스킬이 생긴다. 스킬 원본은 .agents/skills/ 에 놓이고 .claude/skills/ 에는 그리로 가는 바로가기 링크가 생긴다. 저장소 파일 목록에서 훅 설정은 찾지 못했다. 명령줄 도구가 쓴 명령 이름, 버전, 익명 번호를 만든 곳 서버(edge.openspec.dev)로 보내고 새 판이 있는지도 확인한다(둘 다 끌 수 있다)
+grants: 기본 설정에서는 OpenSpec 명령을 실행할 때마다 명령 이름, 버전, 익명 번호를 만든 곳 서버로 보낸다(파일 내용은 보내는 항목에 없다). openspec update를 돌리면 새 판이 있는지도 바깥에 확인한다. 둘 다 openspec config set telemetry.enabled false 로 끈다. 프로젝트에 문서가 쌓이는 openspec/ 폴더와 openspec- 으로 시작하는 스킬이 생긴다. 옛 판을 쓰던 프로젝트라면 새 판이 옛 명령 파일(사람이 고친 것은 남긴다)과 CLAUDE.md, AGENTS.md 안의 OpenSpec 구역을 지운다. AI가 문서를 많이 읽어 사용량이 늘었다는 후기가 있다(다른 AI 도구에서). 저장소 파일 목록에서 자동 실행 규칙(훅)은 찾지 못했다
 scope: project
 sources:
   - https://github.com/Fission-AI/OpenSpec

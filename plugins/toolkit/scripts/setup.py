@@ -5,7 +5,7 @@
 - recommend: 고른 분야와 공통 분야의 깔 것 목록 글과 번호표를 JSON으로 찍는다(읽기만 함). 목록 글은 render가 그린다.
              스스로 훑어보고, 단서가 맞은 항목은 맨 위 "이 프로젝트가 쓰는 것"에 모은다.
              방법(깔 것 없이 따라 하는 것)은 목록에 넣지 않고, 끝날 때 쓰는 안내 문서로 보낸다(guide_methods)
-- details:   고른 항목의 까는 법과, 고른 것끼리(또는 이미 깔린 것과) 겹친다고 설명 파일에 적힌 짝을 JSON으로 찍는다(읽기만 함)
+- details:   고른 항목의 까는 법과 깔면 생기는 일, 고른 것끼리(또는 이미 깔린 것과) 겹친다고 설명 파일에 적힌 짝을 JSON으로 찍는다(읽기만 함)
 - record:    고른 것과 고르지 않은 것을 <프로젝트>/.claude/toolkit-setup.json에 적고,
              고른 도구와 방법 쓰는 법을 모은 안내 문서 <프로젝트>/.claude/toolkit-guide.md를 새로 쓴다
 
@@ -14,20 +14,25 @@
 from __future__ import annotations
 
 import argparse
-import contextlib
 import datetime
 import json
-import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 import catalog
+import merge_settings
 import scan
 
 STATE_FILE = Path(".claude/toolkit-setup.json")
 CATALOG_DIR = Path(__file__).resolve().parent.parent / "catalog"
+SETTINGS_FILE = Path(".claude/settings.json")
+TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates" / "project"
+# 설정 틀인 항목이 이 프로젝트에 이미 들어갔는지 볼 때 견주는 틀. 허용 목록 틀은 쓰는 사람에 따라 넣지 않기도 해서 보지 않는다
+TEMPLATE_RULES = {"permission-template": "permissions-guard.json"}
+# claude.ai 계정에서 내려온 플러그인의 id는 `<이름>@synced`다. 같은 이름이 둘이면 클로드 코드가 하나만 돌린다
+SYNCED = "synced"
 # 플러그인 id는 `<이름>@<곳>`. 이름과 곳은 영문·숫자로 시작하고 끝나며, 가운데에만 점·밑줄·붙임표를 받는다.
 # 이 스크립트가 만드는 설치 명령(install_command)에 셸 기호(; | $ ` 등)나 옵션처럼 보이는 글(-로 시작)이
 # 실리지 않게 하려는 것이다. 설치 명령을 만들 수 없어 install 글을 그대로 보여 주는 길은
@@ -42,7 +47,7 @@ SINGLE_COMMAND = re.compile(
 )
 # 글로 적힌 까는 법 속의 터미널 설치 명령. 이 프로젝트에만 깔 것을 권하는 항목이면 뒤에 --scope project를 붙인다
 TERMINAL_INSTALL = re.compile(rf"(claude plugin install {NAME}@{NAME})")
-CHECK_FAILED = "설치 여부를 확인하지 못했다. '설치됨' 표시가 없다"
+CHECK_FAILED = "플러그인이 깔렸는지 확인하지 못했다. 이미 깔린 플러그인도 목록에 나올 수 있다"
 # 목록 글이 이 길이를 넘으면 차례로 줄인다(SHRINK_STEPS). 분야가 다 찬 목록으로 모든 분야를 고르고
 # 모든 항목에 단서가 맞거나 지난 기록이 붙어도 출력(목록 글 + 번호표)이 한도(3만 자) 안에 들게 하려는 것이다
 TEXT_LIMIT = 18000
@@ -60,6 +65,7 @@ CLUE_LIMIT = 40
 MATCH_LIMIT = 30
 MATCHED_TITLE = "### 이 프로젝트가 쓰는 것"
 TOOLS_TITLE = "### 깔 것 (플러그인·스킬·MCP 도구)"
+OFF_TITLE = "깔려 있지만 꺼짐 (다시 쓰려면 적힌 명령을 터미널에서 실행한다):"
 GRADES = ("recommended", "try", "watch")
 # 겹침은 설명 파일의 이 칸에 적힌 링크로 찾는다. 링크는 모두 같은 폴더의 `<id>.md` 꼴이다
 SIMILAR_HEADING = "## 비슷한 것"
@@ -70,9 +76,13 @@ GUIDE_LINE = "깔 것 없이 쓰는 법 {n}개는 끝날 때 `.claude/toolkit-gu
 # 안내 문서에 넣는 방법의 등급
 GUIDE_GRADES = ("recommended", "try")
 # 설정 틀의 install 글에는 이 저장소 안의 경로가 있어 사용자 프로젝트에서는 맞지 않는다. 안내 문서에는 이것을 쓴다
-TEMPLATE_INSTALL = "`/toolkit:setup`에서 고르면 묻기·금지 규칙은 확인받고 넣고, 허용 목록은 직접 실행할 명령을 보여 준다"
+TEMPLATE_INSTALL = (
+    "`/toolkit:setup`에서 고르면 묻기·금지 규칙은 확인받고 넣는다. "
+    "허용 목록은 넣는 명령만 보여 주니, 원하면 터미널에서 직접 실행한다"
+)
 NOTES = {
     "upgraded": " (새로 올라감)",
+    "partial": " (규칙 일부가 아직 안 들어 있음)",
     "pending": " (지난번에 골랐는데 아직 안 깔림)",
     "accepted": " (지난번에 고름)",
     "declined": " (지난번에 거절함)",
@@ -88,13 +98,15 @@ def empty_state() -> dict:
     return {"categories": [], "decisions": {}, "seen": {}, "matched_shown": []}
 
 
+def plugin_ids(install: str) -> list[str]:
+    """install 글의 설치 명령에 나오는 `<이름>@<곳>`. 까는 길을 여럿 적은 글이면 여럿이다."""
+    tokens = (match.group(1).rstrip(",.") for match in INSTALL_PATTERN.finditer(install or ""))
+    return [token for token in tokens if PLUGIN_ID.fullmatch(token)]
+
+
 def plugin_id(install: str) -> str | None:
     """install 글에서 처음 나오는 `<이름>@<곳>`. 없으면 None."""
-    match = INSTALL_PATTERN.search(install or "")
-    if not match:
-        return None
-    token = match.group(1).rstrip(",.")
-    return token if PLUGIN_ID.fullmatch(token) else None
+    return next(iter(plugin_ids(install)), None)
 
 
 def install_command(entry: dict) -> str | None:
@@ -108,8 +120,54 @@ def install_command(entry: dict) -> str | None:
     return command
 
 
-def installed_plugins(project: Path, runner=subprocess.run) -> set[str] | None:
-    """이 프로젝트에서 쓰이는 플러그인 id. 확인하지 못하면 None."""
+def _repo(folder: Path) -> Path | None:
+    """이 폴더가 든 git 저장소의 본체 폴더. 하위 폴더와 작업 폴더(worktree)끼리는 같다. git 저장소가 아니면 None."""
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(folder), "rev-parse", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=10,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return (Path(folder) / done.stdout.strip()).resolve() if done.returncode == 0 else None
+
+
+def _named_in_settings(project: Path, pid: str) -> bool:
+    """이 프로젝트의 설정 파일에 이 플러그인을 켜거나 끄라고 적혀 있는가."""
+    try:
+        plugins = merge_settings.read_json(Path(project) / SETTINGS_FILE, "설정").get("enabledPlugins")
+    except (merge_settings.MergeError, OSError):
+        return False
+    return isinstance(plugins, dict) and pid in plugins
+
+
+def _reaches(item: dict, here: Path, enabled: bool) -> bool:
+    """`claude plugin list`의 한 줄이 이 프로젝트에 깔린 것인가.
+
+    프로젝트 하나에만 까는 범위(project, local)가 아니면 어디서나 깔린 것이다.
+    그 범위면 적힌 폴더가 여기이거나 같은 git 저장소일 때 친다. 클로드 코드도 그렇게 불러온다.
+    enabled만 믿지 않는 까닭: 다른 저장소에 깔린 것도 여기 설정에 켜라고 적혀 있으면 참으로 나온다.
+    project 범위로 깔린 것이 여기서 거짓이면, 꺼 둔 것인지 이 폴더에서 켠 적이 없는 것인지 설정을 봐야 안다
+    (local 범위의 설정은 저장소 전체가 같이 쓴다).
+    """
+    scope, path = item.get("scope"), item.get("projectPath")
+    if scope not in ("project", "local"):
+        return True
+    if not isinstance(path, str) or not path:
+        return False
+    if Path(path).resolve() == here:
+        return True
+    if not (enabled or scope == "local" or _named_in_settings(here, item["id"])):
+        return False
+    repo = _repo(here)
+    return repo is not None and repo == _repo(Path(path))
+
+
+def installed_plugins(project: Path, runner=subprocess.run) -> tuple[set[str], set[str]] | None:
+    """(이 프로젝트에서 켜져 있는 플러그인 id, 깔렸지만 꺼져 있는 id). 확인하지 못하면 None."""
     try:
         done = runner(
             ["claude", "plugin", "list", "--json"],
@@ -129,17 +187,34 @@ def installed_plugins(project: Path, runner=subprocess.run) -> set[str] | None:
     if not isinstance(listing, list):
         return None
     here = Path(project).resolve()
-    found: set[str] = set()
+    on: set[str] = set()
+    off: set[str] = set()
     for item in listing:
         if not isinstance(item, dict) or not isinstance(item.get("id"), str):
             continue
-        scope = item.get("scope")
-        if scope == "user":
-            found.add(item["id"])
-        elif scope in ("project", "local") and item.get("projectPath"):
-            if Path(item["projectPath"]).resolve() == here:
-                found.add(item["id"])
-    return found
+        enabled = item.get("enabled") is not False
+        if _reaches(item, here, enabled):
+            (on if enabled else off).add(item["id"])
+    return on, off - on
+
+
+def template_states(project: Path) -> dict[str, str]:
+    """설정 틀 id → 이 프로젝트의 설정 파일에 규칙이 다 있으면 on, 일부만 있으면 partial, 하나도 없으면 missing.
+
+    설정 파일이 깨졌으면 모르는 것이라 뺀다.
+    """
+    states = {}
+    for entry_id, name in TEMPLATE_RULES.items():
+        try:
+            template = merge_settings.read_json(TEMPLATES_DIR / name, "틀")
+            target = Path(project) / SETTINGS_FILE
+            existing = merge_settings.read_json(target, "설정") if target.exists() else {}
+            _, added = merge_settings.merge_permissions(existing, template)
+        except (merge_settings.MergeError, OSError):
+            continue
+        total = sum(len(rules) for rules in template["permissions"].values())
+        states[entry_id] = "on" if not added else "partial" if len(added) < total else "missing"
+    return states
 
 
 def _by_id(entries: list[dict]) -> dict[str, dict]:
@@ -170,6 +245,7 @@ def details(entries: list[dict], ids: list[str]) -> list[dict]:
                 "name": e.get("name"),
                 "kind": e.get("kind"),
                 "scope": e.get("scope"),
+                "grants": e.get("grants"),
                 "install": e.get("install"),
                 "install_command": install_command(e),
                 "plugin_id": plugin_id(e.get("install", "")),
@@ -197,7 +273,7 @@ def _similar_lines(e: dict) -> list[tuple[str, set[str]]]:
 def overlaps(entries: list[dict], ids: list[str], installed: list[str] = ()) -> list[dict]:
     """고른 것끼리, 또는 고른 것과 이미 깔린 것 사이에서 한쪽의 "비슷한 것" 칸이 다른 쪽을 가리키는 짝.
 
-    짝마다 두 항목(id, 이름, 이미 깔렸는지, 플러그인 id)과 그 칸의 줄(notes: 어느 쪽 설명 파일의 글인지와 글)을 준다.
+    짝마다 두 항목(id, 이름, 이미 깔렸는지)과 그 칸의 줄(notes: 어느 쪽 설명 파일의 글인지와 글)을 준다.
     "비슷한 것" 칸에서 맨 앞이 "- "인 줄만 본다(안쪽 목록과 문단은 보지 않는다).
     id가 ids와 installed에 다 있으면 고른 것으로 친다.
     "비슷한 것"에는 같이 쓰면 좋은 것도 적혀 있으므로 겹친다고 단정하지 않는다. 글을 보여 주고 사람이 정한다.
@@ -218,12 +294,7 @@ def overlaps(entries: list[dict], ids: list[str], installed: list[str] = ()) -> 
                     first, second = sorted((a, b), key=pool.index)
                     pairs[key] = {
                         "pair": [
-                            {
-                                "id": i,
-                                "name": known[i].get("name"),
-                                "installed": i in have,
-                                "plugin_id": plugin_id(known[i].get("install", "")),
-                            }
+                            {"id": i, "name": known[i].get("name"), "installed": i in have}
                             for i in (first, second)
                         ],
                         "notes": [],
@@ -417,6 +488,7 @@ def guide_tools(entries: list[dict], state: dict, accepted: list[str], declined:
             "verdict": e.get("verdict"),
             "summary": e.get("summary"),
             "start": e.get("start"),
+            "grants": e.get("grants"),
             "install": _install_line(e),
             "home": _home(e),
         }
@@ -476,6 +548,8 @@ def guide(
                   str(t["summary"]), ""]
         if t["start"]:
             lines.append(f"- 시작: {t['start']}")
+        if t["grants"]:
+            lines.append(f"- 깔면 생기는 일: {t['grants']}")
         lines.append(f"- 까는 법: {t['install']}")
         if t["home"]:
             lines.append(f"- 본거지: {t['home']}")
@@ -496,35 +570,47 @@ def guide(
     return {"text": "\n".join(lines).rstrip("\n") + "\n", "tools": len(tools), "methods": count}
 
 
-def _write_text(path: Path, text: str) -> None:
-    """옆에 임시 파일로 다 쓴 뒤 바꿔 끼운다. 중간에 실패해도 있던 파일은 그대로 남는다."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    try:
-        tmp.write_text(text, encoding="utf-8")
-        os.replace(tmp, path)
-    except OSError:
-        with contextlib.suppress(OSError):
-            tmp.unlink()
-        raise
-
-
 def write_guide(project: Path, text: str) -> Path:
     path = Path(project) / GUIDE_FILE
-    _write_text(path, text)
+    merge_settings.write_text(path, text)
     return path
 
 
-def _status(e: dict, state: dict, installed: bool | None, show_all: bool, matched: bool = False) -> tuple[str, bool]:
-    """(상태, 물을지). matched는 "이 프로젝트가 쓰는 것" 칸의 항목이다.
+def _presence(
+    e: dict, installed: set[str] | None, off: set[str], templates: dict[str, str]
+) -> tuple[str | None, str | None]:
+    """(지금 상태, 실제로 깔린 플러그인 id). 상태는 on, off, partial, missing이고 모르면 None.
+
+    까는 길을 여럿 적은 항목은 어느 것으로 깔았든 깔린 것이다. 계정에서 내려온 것(`<이름>@synced`)은 이름으로 맞춘다.
+    켜진 것을 먼저 본다.
+    """
+    if e["id"] in templates:
+        return templates[e["id"]], None
+    pids = plugin_ids(e.get("install", ""))
+    if not pids or installed is None:
+        return None, None
+    names = pids + [f"{pid.split('@', 1)[0]}@{SYNCED}" for pid in pids]
+    for presence, ids in (("on", installed), ("off", off)):
+        for name in names:
+            if name in ids:
+                return presence, name
+    return "missing", None
+
+
+def _status(e: dict, state: dict, presence: str | None, show_all: bool, matched: bool = False) -> tuple[str, bool]:
+    """(상태, 물을지). presence는 _presence의 상태, matched는 "이 프로젝트가 쓰는 것" 칸의 항목이다.
 
     그 칸에서는 봤던 것도 묻고, 깔 것 칸에서 거절한 것도 그 칸에서 아직 보여 준 적 없으면 한 번 더 묻는다.
     """
     decision = state["decisions"].get(e["id"])
     before = state["seen"].get(e["id"])
-    if installed:
+    if presence == "on":
         return "installed", False
-    if decision == "accepted" and installed is False:
+    if presence == "off":
+        return "off", False
+    if presence == "partial" and decision != "declined":
+        return "partial", True
+    if decision == "accepted" and presence is not None:
         return "pending", True
     if decision == "accepted":
         return "accepted", show_all
@@ -538,17 +624,16 @@ def _status(e: dict, state: dict, installed: bool | None, show_all: bool, matche
     return "seen", show_all or matched
 
 
-def _item(e: dict, state: dict, installed_set: set[str] | None, show_all: bool, matched: bool = False) -> dict:
-    pid = plugin_id(e.get("install", ""))
-    installed = None if pid is None or installed_set is None else pid in installed_set
-    status, ask = _status(e, state, installed, show_all, matched)
+def _item(e: dict, state: dict, presence: tuple[str | None, str | None], show_all: bool, matched: bool = False) -> dict:
+    status, ask = _status(e, state, presence[0], show_all, matched)
     return {
         "id": e["id"],
         "name": e.get("name"),
         "kind": e.get("kind"),
         "verdict": e.get("verdict"),
         "summary": e.get("summary"),
-        "installed": installed,
+        "installed": None if presence[0] is None else presence[0] == "on",
+        "plugin_id": presence[1],
         "status": status,
         "ask": ask,
     }
@@ -562,12 +647,18 @@ def build_recommendations(
     installed: set[str] | None,
     show_all: bool,
     matched: dict[str, list[str]] | None = None,
+    off: set[str] = frozenset(),
+    templates: dict[str, str] | None = None,
 ) -> dict:
     """분야마다 깔 것의 추천, 써 볼 만함, 지켜보기. 사람에게 보일 글은 render가 만든다.
 
+    installed와 off는 installed_plugins가 준 켜진 것과 꺼진 것, templates는 template_states가 준 것이다.
     matched(단서가 맞은 id → 근거)의 항목은 깔 것 칸에서 빼고 "matched"에 모은다. 고른 분야 밖의 것도 들어간다.
     방법은 넣지 않고, 안내 문서에 갈 방법의 수만 method_count로 센다.
     """
+    def item(e: dict, matched: bool = False) -> dict:
+        return _item(e, state, _presence(e, installed, off, templates or {}), show_all, matched)
+
     order = _ordered_categories(categories, chosen)
     methods = guide_methods(entries, categories, chosen, state, matched)
     entries = [e for e in entries if not is_method(e)]
@@ -575,16 +666,14 @@ def build_recommendations(
     rank = catalog.VERDICT_RANK
     hit = [known[i] for i in (matched or {}) if i in known and known[i].get("verdict") != "rejected"]
     hit.sort(key=lambda e: (-rank.get(e.get("verdict"), -1), str(e.get("name", "")).lower()))
-    hit_items = [
-        {**_item(e, state, installed, show_all, matched=True), "clues": _clues(matched[e["id"]])} for e in hit
-    ]
+    hit_items = [{**item(e, matched=True), "clues": _clues(matched[e["id"]])} for e in hit]
     hit_ids = {e["id"] for e in hit}
     placed = _placed([e for e in entries if e["id"] not in hit_ids], order)
     shown = []
     for c in order:
         rows = sorted(placed[c["id"]], key=lambda e: str(e.get("name", "")).lower())
         grades = {
-            grade: [_item(e, state, installed, show_all) for e in rows if e.get("verdict") == grade]
+            grade: [item(e) for e in rows if e.get("verdict") == grade]
             for grade in GRADES
         }
         shown.append({"id": c["id"], "name": c["name"], "group": c["group"], **grades})
@@ -622,6 +711,8 @@ def _draw(result: dict, level: int) -> dict:
     numbers: list[str] = []
     declinable: list[str] = []
     installed: list[str] = []
+    installed_ids: dict[str, str] = {}
+    off_ids: dict[str, str] = {}
 
     def number(item: dict, matched: bool) -> int:
         numbers.append(item["id"])
@@ -631,12 +722,20 @@ def _draw(result: dict, level: int) -> dict:
             declinable.append(item["id"])
         return len(numbers)
 
-    def installed_line(done: list[dict]) -> list[str]:
-        """"설치됨" 한 줄과 그 앞의 빈 줄."""
-        if not done:
-            return []
-        installed.extend(i["id"] for i in done)
-        return ["", "설치됨: " + ", ".join(str(i["name"]) for i in done)]
+    def present_lines(rows: list[dict]) -> list[str]:
+        """"설치됨" 한 줄과 "깔려 있지만 꺼짐" 목록. 저마다 앞에 빈 줄이 온다. 번호는 없다."""
+        done = [i for i in rows if i["status"] == "installed"]
+        stopped = [i for i in rows if i["status"] == "off"]
+        found = []
+        if done:
+            installed.extend(i["id"] for i in done)
+            installed_ids.update((i["id"], i["plugin_id"]) for i in done if i["plugin_id"])
+            found += ["", "설치됨: " + ", ".join(str(i["name"]) for i in done)]
+        if stopped:
+            off_ids.update((i["id"], i["plugin_id"]) for i in stopped)
+            found += ["", OFF_TITLE, ""]
+            found += [f"- {i['name']} — `claude plugin enable {i['plugin_id']}`" for i in stopped]
+        return found
 
     hits = result.get("matched", [])
     names_only = {"watch"} if level >= 2 else set()
@@ -649,9 +748,9 @@ def _draw(result: dict, level: int) -> dict:
             _line(number(i, True), i, head, grade not in names_only, clues=level < 4, notes=level < 5)
             for i in hits if i["verdict"] == grade and i["ask"]
         ]
-    block += installed_line([i for i in hits if i["status"] == "installed"])
+    block += present_lines(hits)
     if block:
-        # 물을 것 없이 설치됨만 있으면 block이 빈 줄로 시작한다
+        # 물을 것 없이 설치됨이나 꺼짐만 있으면 block이 빈 줄로 시작한다
         lines += [MATCHED_TITLE] + (block if block[0] == "" else [""] + block) + [""]
 
     names_only = {"watch", "try"} if level >= 1 else {"watch"}
@@ -663,19 +762,25 @@ def _draw(result: dict, level: int) -> dict:
             block += [
                 _line(number(i, False), i, f"[{name}] ", grade not in names_only, notes=level < 5) for name, i in rows
             ]
-    block += installed_line(
-        [i for c in result["categories"] for grade in GRADES for i in c[grade] if i["status"] == "installed"]
-    )
+    block += present_lines([i for c in result["categories"] for grade in GRADES for i in c[grade]])
     if block:
         lines += [TOOLS_TITLE] + block + [""]
     text = "\n".join(lines).strip() if numbers else ""
-    return {"text": text, "numbers": numbers, "declinable": declinable, "installed": installed}
+    return {
+        "text": text,
+        "numbers": numbers,
+        "declinable": declinable,
+        "installed": installed,
+        "installed_ids": installed_ids,
+        "off_ids": off_ids,
+    }
 
 
 def render(result: dict) -> dict:
     """build_recommendations의 결과로 사람에게 보일 목록 글(마크다운)과 번호표를 만든다.
 
-    번호 n은 numbers[n-1]. declinable은 보여 줬는데 안 고르면 거절로 적을 것, installed는 "설치됨"에 쓴 것.
+    번호 n은 numbers[n-1]. declinable은 보여 줬는데 안 고르면 거절로 적을 것, installed는 "설치됨"에 쓴 것,
+    installed_ids는 그 가운데 플러그인의 실제 id(계정에서 온 것은 `<이름>@synced`)고, off_ids는 꺼 둔 것의 실제 id다.
     "이 프로젝트가 쓰는 것"이 맨 위에 오고 번호도 먼저 받는다.
     글이 TEXT_LIMIT를 넘으면 SHRINK_STEPS의 차례로 줄인다(번호는 같다).
     물을 것이 있고 안내 문서에 갈 방법이 있으면 맨 끝에 GUIDE_LINE을 붙인다.
@@ -743,7 +848,7 @@ def next_state(
 
 
 def write_state(path: Path, state: dict) -> None:
-    _write_text(path, json.dumps(state, indent=2, ensure_ascii=False) + "\n")
+    merge_settings.write_text(path, json.dumps(state, indent=2, ensure_ascii=False) + "\n")
 
 
 def record(
@@ -785,7 +890,7 @@ def main(argv: list[str] | None = None, runner=subprocess.run) -> int:
     recommend.add_argument("--all", action="store_true", help="지난번에 거절했거나 본 것도 다시 묻는다")
     recommend.add_argument("--no-installed-check", action="store_true", help="설치 여부를 확인하지 않는다")
 
-    detail = commands.add_parser("details", help="고른 항목의 까는 법과 겹치는 짝 (읽기만 함)")
+    detail = commands.add_parser("details", help="고른 항목의 까는 법, 깔면 생기는 일, 겹치는 짝 (읽기만 함)")
     detail.add_argument("--ids", default="")
     detail.add_argument("--installed", default="", help="이미 깔린 id들 (recommend의 installed). 겹침을 볼 때만 쓴다")
 
@@ -869,13 +974,18 @@ def main(argv: list[str] | None = None, runner=subprocess.run) -> int:
                 warnings.append(f"지난 선택의 분야 중 지금 없는 것은 뺐다: {', '.join(map(str, gone))}")
         else:
             chosen = _ids(args.categories)
-        installed = None
+        installed, off, templates = None, set(), {}
         if not args.no_installed_check:
-            installed = installed_plugins(args.project, runner)
-            if installed is None:
+            templates = template_states(args.project)
+            plugins = installed_plugins(args.project, runner)
+            if plugins is None:
                 warnings.append(CHECK_FAILED)
+            else:
+                installed, off = plugins
         # 훑으면서 생긴 경고는 scan에서 이미 보였으므로 다시 내지 않는다
-        result = build_recommendations(entries, categories, chosen, state, installed, args.all, matched)
+        result = build_recommendations(
+            entries, categories, chosen, state, installed, args.all, matched, off=off, templates=templates
+        )
         _print({
             "previous_categories": result["previous_categories"],
             "chosen": result["chosen"],

@@ -9,7 +9,7 @@ evidence: multiple
 summary: 클로드가 Xcode 창을 열지 않고도 아이폰·맥 앱을 빌드하고, 테스트를 돌리고, 시뮬레이터에 띄워 눌러 볼 수 있게 해 주는 MCP 도구. Sentry라는 회사가 관리한다
 start: 클로드에게 "빌드하고 테스트를 돌린 다음, 시뮬레이터에 띄워서 새로 만든 화면까지 눌러 가서 캡처해 줘"처럼 부탁한다
 install: claude mcp add MobileBuildMCP -- npx -y mobilebuildmcp@latest mcp
-grants: 빌드, 테스트, 시뮬레이터와 실제 기기 다루기, 화면 누르기와 캡처, 디버거 붙이기 도구가 생긴다. 띄울 때마다 npm에서 가장 새 판을 받아 내 맥에서 돌린다. 도구 자체가 고장 났을 때의 오류 보고를 기본으로 Sentry에 보낸다(MOBILEBUILDMCP_SENTRY_DISABLED=true 로 끈다). MCP 서버가 붙을 때마다 도구 쓰는 법을 적은 안내문(서버 안내문)을 클로드에게 넣어 준다(그래서 Claude Code에는 사용 안내 스킬이 따로 없어도 된다고 문서에 적혀 있다). 플러그인이 아니라 MCP 서버 하나만 등록하는 것이라 훅은 없다. mobilebuildmcp init 을 따로 돌리면 찾아낸 AI 도구들의 스킬 폴더에 사용 안내 스킬을 넣는다
+grants: 빌드, 테스트, 시뮬레이터와 실제 기기 다루기, 화면 누르기와 캡처, 디버거 붙이기 도구가 생긴다. 띄울 때마다 npm에서 가장 새 판을 받아 내 맥에서 돌린다. 도구 자체가 고장 나면 오류 보고가 Sentry(이 도구를 관리하는 회사)로 간다. 기본으로 켜져 있고, 끄려면 등록 명령의 -- 앞에 -e MOBILEBUILDMCP_SENTRY_DISABLED=true 를 넣는다. 서버가 붙을 때마다 도구 쓰는 법을 적은 안내문을 클로드에게 넣어 준다. 훅은 없다. mobilebuildmcp init 을 따로 돌리면 찾아낸 AI 도구들의 스킬 폴더에 사용 안내 스킬을 넣는다
 scope: project
 sources:
   - https://github.com/getsentry/MobileBuildMCP
@@ -64,7 +64,7 @@ checked: 2026-12-07
 
 ## 조심할 점
 
-- **오류 보고가 기본으로 켜져 있다.** 문서에 따르면 보내는 것은 도구 자체의 고장뿐이고, 내 빌드 오류, 도구에 넘긴 값, 소스 코드, 환경 변수는 보내지 않는다. 끄려면 등록할 때 `-e MOBILEBUILDMCP_SENTRY_DISABLED=true`를 붙인다. 옛 글에 나오는 `XCODEBUILDMCP_SENTRY_DISABLED`는 옛 이름이다.
+- **오류 보고가 기본으로 켜져 있다.** 문서에 따르면 보내는 것은 도구 자체의 고장뿐이고, 내 빌드 오류, 도구에 넘긴 값, 소스 코드, 환경 변수는 보내지 않는다. 끄려면 등록 명령의 `--` 앞에 `-e MOBILEBUILDMCP_SENTRY_DISABLED=true`를 넣는다(`--` 뒤에 넣으면 듣지 않는다). 옛 글에 나오는 `XCODEBUILDMCP_SENTRY_DISABLED`는 옛 이름이다.
 - **판이 고정돼 있지 않다.** 설치 명령의 `@latest`는 띄울 때마다 가장 새 판을 받는다는 뜻이다. 2.7.0판처럼 결과 형식이나 기본값이 바뀌는 판이 나올 수 있다.
 - **옛 이름으로 깔지 않게 조심한다.** 옛 꾸러미(`xcodebuildmcp`)가 지금도 새 판을 받는지는 확인하지 못함. 변경 기록에도 적혀 있지 않다.
 - Swift 매크로 검증을 건너뛰도록 빌드 명령에 옵션을 준다. 매크로를 쓰는 프로젝트가 오류 없이 빌드되게 하려는 것이라고 저장소에 적혀 있다.

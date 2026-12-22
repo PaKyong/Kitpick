@@ -9,7 +9,7 @@ evidence: official
 summary: Unity를 만든 회사가 내놓은 플러그인. 2D, UI, 물리, 광고, 결제, 멀티플레이 같은 Unity 작업마다 따라 할 안내문(스킬) 30여 개를 넣고, 명령줄 도구(Unity CLI)로 열려 있는 에디터를 직접 다루게 한다
 start: Unity 에디터를 열어 둔 채 그 프로젝트에서 Unity 일을 시킨다. 예: "픽셀 아트가 흐릿하게 나오는데 고쳐 줘". 에디터와 이어졌는지는 `unity status`로 본다
 install: 두 길이 있고 깔리는 판이 다르다. Unity 자체 목록은 claude plugin marketplace add Unity-Technologies/unity-agent-plugin 다음에 claude plugin install unity@unity-agent-plugin --scope local 이고, 저장소의 최신판(지금 0.1.10-beta)이 온다. 공식 플러그인 목록은 claude plugin install unity@claude-plugins-official --scope local 이고, 목록이 정해 둔 커밋 81b6079(0.1.9-beta)가 온다
-grants: 설치 길에 따라 다르다. Unity 자체 목록(0.1.10-beta)으로 깔면 세션을 시작하거나 대화를 비우거나 줄일 때마다 "Unity 프로젝트이거나 새 게임을 시작하면 using-unity 스킬부터 읽어라"는 안내문 한 줄을 끼워 넣고(Unity 프로젝트가 아닌 폴더에서도), 스킬은 목차 using-unity 하나만 목록에 보인다(그 안에 35개). 공식 목록(0.1.9-beta)으로 깔면 이 안내문(세션 시작 훅)이 없고, 목차 없이 스킬 33개가 하나씩 따로 목록에 실린다. 둘 다 MCP 서버는 없다. 스킬을 따라가면 클로드가 Unity CLI를 깔거나(인터넷에서 받은 설치 스크립트를 바로 실행하는 방식) 새 판으로 올리고, 프로젝트에 연결용 꾸러미(com.unity.pipeline)를 넣고, 열린 에디터에서 C# 코드를 실행하고, 장면과 에셋 파일을 직접 고친다. Unity CLI는 실행할 때마다 익명 사용 기록 한 건을 기본으로 Unity에 보낸다(UNITY_NO_CLI_INVOKED_TELEMETRY 나 DO_NOT_TRACK 환경 변수로 끈다). 오류 보고도 기본으로 보낸다(UNITY_NO_CRASH_REPORT 로 끈다)
+grants: Unity 자체 목록으로 깔면 세션을 시작하거나 대화를 비우거나 줄일 때마다 "Unity 프로젝트나 새 게임이면 스킬부터 읽어라"는 안내문이 저절로 들어간다(컴퓨터 전체에 깔면 다른 폴더에서도). 공식 목록으로 깔면 안내문 없이 스킬 33개의 이름과 설명이 늘 실린다. 스킬을 따라가면 클로드가 열린 에디터에서 C# 코드를 실행하고, 장면, 에셋, 스크립트를 고치고, 프로젝트에 연결용 꾸러미를 넣는다. 명령줄 도구(Unity CLI)도 인터넷에서 받은 스크립트로 깔거나 새 판으로 올린다. 이 도구는 실행할 때마다 익명 사용 기록을 기본으로 Unity에 보내고, 오류가 나면 오류 보고도 보낸다(환경 변수 DO_NOT_TRACK=1, UNITY_NO_CRASH_REPORT=1 로 끈다). MCP 서버는 없다
 scope: project
 sources:
   - https://github.com/Unity-Technologies/unity-agent-plugin

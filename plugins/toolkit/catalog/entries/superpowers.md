@@ -8,7 +8,7 @@ evidence: multiple
 summary: 바로 만들지 않고 물어보기, 설계, 계획, 테스트 순서로 일하게 하는 작업 방식 묶음
 start: 따로 할 것은 없다. 새 기능을 만들어 달라고 하면 클로드가 바로 코드를 쓰지 않고 질문, 설계 문서, 계획 순서로 간다. 급할 때는 "질문 없이 바로 해"라고 한다
 install: claude plugin install superpowers@claude-plugins-official
-grants: 세션을 시작할 때마다 "맞는 스킬이 있으면 먼저 써라"는 안내문을 끼워 넣는다. 스킬 15개가 생기고, 바깥 서비스 연결은 없다
+grants: 세션을 시작할 때마다 "맞는 스킬이 있으면 먼저 써라"는 안내문을 끼워 넣는다. 그래서 만들어 달라고 하면 바로 코드를 쓰지 않고 질문, 설계 문서, 계획, 검토를 거친다. 그만큼 사용량이 더 든다. 스킬 15개가 생기고, 바깥 서비스 연결은 없다
 scope: user
 sources:
   - https://github.com/obra/superpowers
