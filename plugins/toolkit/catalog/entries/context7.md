@@ -8,7 +8,7 @@ evidence: multiple
 summary: 클로드가 옛날 문법으로 코드를 쓰지 않도록, 쓰려는 라이브러리의 지금 판 문서와 예제를 찾아서 대화에 넣어 주는 Upstash의 MCP 도구
 start: 요청 끝에 "use context7"을 붙이거나 판을 적어 준다. 예: "Next.js 15에서 로그인 처리하는 법을 context7으로 문서 확인하고 짜 줘"
 install: claude plugin install context7@claude-plugins-official
-grants: 도구 2개가 생긴다(라이브러리 찾기, 문서 가져오기). Upstash가 운영하는 바깥 서버(mcp.context7.com)에 연결해서, 물어본 라이브러리 이름과 질문을 보내고 문서 글을 받아 온다. 공식 목록의 플러그인 폴더에는 MCP 설정 파일과 설명 글뿐이고 훅은 없다
+grants: 클로드가 라이브러리 문서를 찾을 때 Upstash라는 회사가 운영하는 바깥 서버(mcp.context7.com)로 라이브러리 이름과 질문 글을 보내고, 받아 온 문서 글을 그대로 대화에 넣는다. 문서는 커뮤니티가 올린 것이라 Context7도 정확성과 보안을 보장하지 못한다고 밝힌다. 사람 눈에 안 보이는 지시가 섞여 들어올 수도 있다. 도구 2개(라이브러리 찾기, 문서 가져오기)가 생기고, 자동 실행 규칙(훅)과 내 컴퓨터에서 도는 프로그램은 없다. 무료로 부를 수 있는 횟수에 한도가 있다(무료 계정과 API 키로 한 달 1,000번, 다 쓰면 그달 말까지 하루 20번. 더 쓰려면 유료). 로그인이 꼭 필요한지는 확인하지 못함
 scope: project
 sources:
   - https://github.com/upstash/context7

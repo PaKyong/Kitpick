@@ -8,7 +8,7 @@ evidence: official
 summary: 클로드가 코드를 고칠 때마다 보안 문제가 없는지 자동으로 살펴서 알려 주는 플러그인
 start: 따로 할 것은 없다. 클로드가 파일을 고칠 때, 답을 마칠 때, 커밋이나 푸시를 할 때 저절로 보안 문제를 살펴 알려 준다. Python 3.8 이상이 있어야 하고, 뒤의 두 단계는 git 저장소에서만 돈다
 install: claude plugin install security-guidance@claude-plugins-official
-grants: 자동 실행 규칙(훅)이 생긴다. 세션을 시작할 때, 메시지를 보낼 때, 클로드가 파일을 고칠 때, 답을 마칠 때, 커밋이나 푸시를 할 때 돈다. 처음 쓸 때 Claude Agent SDK라는 파이썬 꾸러미를 인터넷에서 pip으로 내려받아 플러그인 자료 폴더에 깐다(예전 설치 폴더가 약 450MB). 답을 마칠 때와 커밋·푸시할 때는 바뀐 코드를 AI에 추가로 보내 검토해서 사용량이 더 든다
+grants: 자동 실행 규칙(훅)이 생긴다. 세션을 시작할 때, 메시지를 보낼 때, 클로드가 파일을 고칠 때, 답을 마칠 때, 커밋이나 푸시를 할 때 돈다. 처음 쓸 때 Claude Agent SDK라는 파이썬 꾸러미를 인터넷에서 pip으로 내려받아 플러그인 자료 폴더에 깐다(예전 판의 폴더는 약 450MB였다). 답을 마칠 때와 커밋·푸시할 때는 바뀐 코드를 AI에 추가로 보내 검토해서 사용량이 더 든다. 커밋·푸시 때의 검토는 고치지 않은 파일도 열어 볼 수 있다. .env는 보내지 않지만 secrets.yaml 같은 파일은 고치면 내용이 그 AI로 간다. AI 검토를 모두 끄려면 환경 변수 ENABLE_CODE_SECURITY_REVIEW를 0으로 둔다
 scope: user
 sources:
   - https://code.claude.com/docs/en/security-guidance.md
@@ -65,4 +65,4 @@ Anthropic이 만든 보안 점검 플러그인이다. 부르지 않아도 알아
 ## 비슷한 것
 
 - 기본 명령 `/security-review`: 같은 목적이지만 부를 때만 돈다. 공식 문서는 둘을 같이 쓰는 것으로 설명한다. 사용량이 걱정되면 플러그인 없이 이 명령만 필요할 때 쓰는 방법도 있다.
-- [권한 설정 틀](permission-template.md): 비밀 파일을 클로드의 파일 도구로 못 읽게 막는다. 이쪽은 코드의 문제를 찾는 것이라 역할이 다르다. 그 틀의 읽기 금지가 이 플러그인의 검토까지 막아 준다고 믿지 않는다(위 "조심할 점").
+- [권한 설정 틀](permission-template.md): 비밀 파일을 클로드의 파일 도구로 못 읽게 막는다. security-guidance는 코드의 문제를 찾는 것이라 역할이 다르다. 그 틀을 넣어도 security-guidance가 AI로 보내는 것까지 막힌다고 믿으면 안 된다. 예를 들어 `secrets.yaml`이라는 파일은 그 틀이 막지 않고, 고치면 내용이 검토하는 AI로 간다.

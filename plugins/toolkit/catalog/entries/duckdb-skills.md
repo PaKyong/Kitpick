@@ -8,7 +8,7 @@ verdict: watch
 evidence: multiple
 summary: CSV, Parquet, 엑셀 같은 데이터 파일을 클로드가 파이썬 코드를 짜는 대신 DuckDB라는 분석용 데이터베이스 프로그램으로 바로 열어 SQL로 살펴보게 하는 스킬 묶음
 install: claude plugin install duckdb-skills@claude-plugins-official (먼저 DuckDB 명령줄 프로그램이 깔려 있어야 한다)
-grants: 자동 실행 규칙(훅)과 MCP 서버는 저장소에서 찾지 못했다. 스킬 9개가 생기고, 부르거나 클로드가 맞는 상황이라고 볼 때 동작한다. 스킬은 터미널에서 duckdb 명령을 실행하며, 스킬이 불린 동안에는 터미널 명령을 묻지 않고 쓰도록 스스로 허락해 둔다(allowed-tools에 Bash). 연결 정보를 적는 state.sql 파일을 프로젝트 폴더나 홈 폴더에 만든다. read-memories 스킬은 이 컴퓨터의 모든 프로젝트 대화 기록을 읽는다. duckdb-docs 스킬은 실행할 때 duckdb.org와 ducklake.select에서 문서 검색용 파일을 내려받아 홈 폴더의 ~/.duckdb/docs/에 저장하고, 받은 지 이틀이 지나면 다시 받는다. 질의하다 확장 기능이 없으면 내려받아 깐다
+grants: 스킬 9개가 생기고, 부르거나 클로드가 맞는 상황이라고 볼 때 터미널에서 duckdb 명령을 실행한다. 스킬이 불리면 내가 다음 메시지를 보낼 때까지 터미널 명령을 묻지 않고 쓰도록 스스로 허락해 둔다(모든 명령이 그런지는 확인하지 못함). read-memories 스킬은 이 컴퓨터의 모든 프로젝트에서 나눈 클로드 대화 기록을 읽는다(--here 를 붙여야 지금 프로젝트만 본다). 문서 검색용 파일을 바깥에서 내려받고, DuckDB 확장 기능이 없으면 받아서 깐다. 클라우드나 웹 주소의 파일을 읽을 때도 바깥에 접속한다. 연결 정보를 적는 state.sql 파일을 만드는데, 비밀 정보도 들어갈 수 있다. 자동 실행 규칙(훅)과 MCP 서버는 저장소에서 찾지 못했다
 scope: project
 sources:
   - https://github.com/duckdb/duckdb-skills

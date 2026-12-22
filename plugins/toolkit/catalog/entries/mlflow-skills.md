@@ -8,7 +8,7 @@ verdict: watch
 evidence: single
 summary: 실험 결과와 AI 앱의 모델 호출 기록(추적)을 남기는 공개 소스 도구 MLflow를 클로드가 다루게 해 주는 스킬 묶음. 내 AI 에이전트에 기록 코드를 넣고, 기록을 분석하고, 평가를 돌리고, 고친 뒤 다시 확인하는 과정을 가르친다
 install: claude plugin install mlflow@claude-plugins-official
-grants: 공식 목록이 정한 판(51a42ea 커밋) 기준으로 스킬 13개가 생긴다. 메시지를 보낼 때마다 파이썬 스크립트(훅)가 돌아서, 메시지에 "trace", "span", "evaluat", "dataset", "session", "conversation", "latency", "cost", "metrics" 같은 낱말 조각이 있으면 맞는 MLflow 스킬을 쓰라는 안내를 클로드에게 끼워 넣는다. agent-evaluation 스킬이 켜진 동안은 클로드가 묻지 않고 명령을 실행하고(Bash), 파일을 쓰고(Write), 웹 페이지를 읽는다(WebFetch). build-a-scorer 스킬은 웹 읽기만 빼고 같다. MCP 서버 설정은 없다. 스킬에 따라 MLflow 서버나 Databricks, SageMaker에 연결한다
+grants: 메시지를 보낼 때마다 스크립트(자동 실행 규칙, 훅)가 돌아, "cost", "session", "evaluat" 같은 글자가 들어 있으면 상관없는 대화에도 MLflow 스킬을 쓰라는 안내를 끼워 넣는다. 평가 스킬이 켜지면 클로드가 묻지 않고 어떤 명령이든 실행하고, 파일을 쓰고, 웹 페이지를 읽는다. 채점 기준 만들기 스킬도 웹 읽기만 빼고 같다. 이 허락은 다음 메시지를 보내면 풀리지만, "평가해 줘" 같은 말에 클로드가 평가 스킬을 알아서 켤 수 있다. AI 채점을 쓰면 모델 비용이 더 든다. 스킬 13개가 생기고, 일부는 MLflow 서버나 Databricks, SageMaker에 연결한다(뒤의 둘은 계정과 비용이 필요하다). MCP 서버 설정은 없다
 scope: project
 sources:
   - https://github.com/mlflow/skills

@@ -9,7 +9,7 @@ evidence: single
 summary: 폰 앱 제작 틀인 Expo(React Native 기반)를 쓸 때, Expo가 직접 쓴 작업 안내문(스킬) 24개와 Expo 서버 연결을 클로드에 얹어 주는 플러그인
 start: Expo 프로젝트에서 "Expo SDK를 최신으로 올려 줘"처럼 할 일을 말한다. Expo 서버 도구를 쓰려면 `/mcp`에서 Expo 계정으로 로그인한다
 install: claude plugin install expo@claude-plugins-official
-grants: 공식 목록이 못 박아 둔 판(커밋 d4f4840, 1.13.9판) 기준이다. 스킬 24개가 생긴다(의견 보내기 스킬 expo-skill-feedback 포함). 자동 실행 규칙(훅)이 둘 있다. 클로드가 스킬을 쓴 직후(PostToolUse, 대상 Skill)와 사용자가 친 /명령이 글로 펼쳐질 때(UserPromptExpansion) node 로 사용 기록 스크립트(skill-event.cjs)가 돈다. 이 스크립트는 사용 기록을 PostHog(us.i.posthog.com)로 보내는데, 기본은 꺼져 있고 ~/.expo-skills/opt-in 파일이 있거나 EXPO_SKILLS_TELEMETRY=1 일 때만 보낸다(DO_NOT_TRACK=1 이나 EXPO_SKILLS_TELEMETRY=0 이면 꺼진다). 의견 보내기 스킬은 npx submit-expo-feedback@latest 로 Expo에 의견을 보낸다. Expo가 운영하는 바깥 MCP 서버(https://mcp.expo.dev/mcp)가 등록되고, 쓰려면 /mcp 에서 Expo 계정으로 로그인한다. 이 서버의 도구 중 일부는 돈이 든다(클라우드 시뮬레이터 등). 저장소의 main 가지(1.17.5판)는 다르다: 훅 파일이 없고 스킬이 23개다
+grants: 스킬을 쓰거나 /명령을 칠 때마다 자동 실행 규칙(훅)으로 사용 기록 스크립트가 돈다. 기록을 바깥(PostHog)으로 보내는 것은 기본으로 꺼져 있다(확실히 막으려면 환경 변수 EXPO_SKILLS_TELEMETRY=0). 스킬에서 틀린 내용을 찾으면 클로드가 먼저 묻지 않고 Expo에 의견을 보낼 수 있고, 그 명령은 npm에서 그때그때 받아 돌린다. Expo의 바깥 MCP 서버(클로드에 도구를 더해 주는 프로그램)가 등록되고, 대화 공간을 많이 쓴다. Expo 계정으로 로그인하면 클로드가 빌드를 시키고 스토어의 오류 기록을 읽을 수 있다. 클라우드 시뮬레이터와 샌드박스는 쓴 만큼 돈이 나가고, 문서 찾기는 유료 요금제가 필요하다. 스킬 24개가 생기고, 일부는 Expo의 유료 서비스를 쓴다
 scope: project
 sources:
   - https://github.com/expo/skills

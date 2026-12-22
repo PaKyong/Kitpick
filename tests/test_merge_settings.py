@@ -2,10 +2,18 @@ import contextlib
 import io
 import json
 import os
+import stat
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
+try:
+    import resource
+except ModuleNotFoundError:  # 윈도우
+    resource = None
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "plugins" / "toolkit" / "templates" / "project"
@@ -92,6 +100,91 @@ class MergeTest(unittest.TestCase):
         code, _ = self.run_main(GUARD, self.target, "--yes")
         self.assertEqual(code, 1)
         self.assertEqual(self.target.read_text(encoding="utf-8"), '{"permissions": ')
+
+    def test_non_utf8_target_is_refused_and_untouched(self):
+        self.target.parent.mkdir(parents=True)
+        self.target.write_bytes(b'{"note": "\xb0\xa1"}')
+        code, out = self.run_main(GUARD, self.target, "--yes")
+        self.assertEqual(code, 1)
+        self.assertIn("UTF-8", out)
+        self.assertEqual(self.target.read_bytes(), b'{"note": "\xb0\xa1"}')
+
+    @unittest.skipIf(resource is None, "파일 크기 한도를 걸 수 없는 운영체제")
+    def test_failed_write_keeps_old_settings(self):
+        """디스크가 꽉 찬 것처럼 한 글자도 못 쓰게 하고 실제로 돌려 본다. 있던 설정이 남아야 한다."""
+        self.write_target('{"model": "opus"}')
+        done = subprocess.run(
+            [sys.executable, merge_settings.__file__, str(GUARD), str(self.target), "--yes"],
+            capture_output=True, text=True, timeout=60,
+            preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0)),
+        )
+        self.assertEqual(self.target.read_text(encoding="utf-8"), '{"model": "opus"}')
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("쓰지 못했다", done.stdout)
+        self.assertNotIn("Traceback", done.stderr)
+        self.assertEqual(os.listdir(self.target.parent), ["settings.json"])
+
+    def test_symlinked_settings_stay_a_link(self):
+        real = self.dir / "dotfiles" / "settings.json"
+        real.parent.mkdir()
+        real.write_text('{"model": "opus"}', encoding="utf-8")
+        self.target.parent.mkdir(parents=True)
+        self.target.symlink_to(real)
+        self.assertEqual(self.run_main(GUARD, self.target, "--yes")[0], 0)
+        self.assertTrue(self.target.is_symlink())
+        self.assertEqual(json.loads(real.read_text(encoding="utf-8"))["permissions"]["deny"], GUARD_RULES["deny"])
+
+    def test_file_mode_is_kept(self):
+        self.write_target("{}")
+        self.target.chmod(0o600)
+        self.assertEqual(self.run_main(GUARD, self.target, "--yes")[0], 0)
+        self.assertEqual(stat.S_IMODE(self.target.stat().st_mode), 0o600)
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "관리자 계정은 읽기 전용 파일에도 쓴다")
+    def test_read_only_settings_are_not_replaced(self):
+        self.write_target("{}")
+        self.target.chmod(0o444)
+        code, out = self.run_main(GUARD, self.target, "--yes")
+        self.assertEqual(code, 1)
+        self.assertIn("쓰지 못했다", out)
+        self.assertEqual(self.target.read_text(encoding="utf-8"), "{}")
+        self.assertEqual(os.listdir(self.target.parent), ["settings.json"])
+
+    def test_leftover_temp_names_are_not_touched(self):
+        """임시 파일 자리에 있던 링크나 파일을 따라가거나 지우지 않는다."""
+        self.write_target("{}")
+        other = Path(self._tmp.name) / "other"
+        other.write_text("precious", encoding="utf-8")
+        spot = self.target.with_name("settings.json.tmp")
+        spot.symlink_to(other)
+        self.assertEqual(self.run_main(GUARD, self.target, "--yes")[0], 0)
+        self.assertEqual(other.read_text(encoding="utf-8"), "precious")
+        self.assertTrue(spot.is_symlink())
+        self.assertFalse(self.target.is_symlink())
+
+    def test_owner_is_kept_when_someone_else_runs_it(self):
+        """root로 도는 컨테이너에서 실행해도 설정 파일의 주인이 바뀌지 않는다."""
+        self.write_target("{}")
+        real = os.lstat(self.target)
+        owned = os.stat_result((real.st_mode, real.st_ino, real.st_dev, 1, 4321, 4322, real.st_size, 0, 0, 0))
+        lstat = os.lstat
+        with mock.patch.object(merge_settings.os, "chown", create=True) as chown, mock.patch.object(
+            merge_settings.os, "lstat", side_effect=lambda p: owned if Path(p).name == "settings.json" else lstat(p)
+        ):
+            merge_settings.write_text(self.target, "{}")
+        self.assertEqual(chown.call_args.args[1:], (4321, 4322))
+
+    def test_settings_changed_while_waiting_are_not_lost(self):
+        self.write_target("{}")
+
+        def answer(_):
+            self.target.write_text('{"env": {"NEW": "1"}}', encoding="utf-8")
+            return "y"
+
+        code, out = self.run_main(GUARD, self.target, ask=answer)
+        self.assertEqual(code, 1)
+        self.assertIn("바뀌었다", out)
+        self.assertEqual(json.loads(self.target.read_text(encoding="utf-8")), {"env": {"NEW": "1"}})
 
     def test_template_with_other_keys_is_refused(self):
         template = self.write_template({"model": "opus", "permissions": GUARD_RULES})

@@ -9,7 +9,7 @@ evidence: official
 summary: 오류 추적 서비스 Sentry에 쌓인 실제 사용자 화면의 오류 기록과 호출 흐름을 클로드가 직접 찾아 읽고 원인을 좇게 해 주는, Sentry가 만든 공식 플러그인
 start: 클로드에게 "지난 일주일 운영 환경에서 해결 안 된 오류 중 가장 많은 것을 찾아서 원인을 코드에서 찾아 줘"처럼 시킨다. 처음 쓸 때 한 번 브라우저로 Sentry에 로그인한다
 install: claude plugin install sentry@claude-plugins-official
-grants: Sentry가 운영하는 원격 MCP 서버(mcp.sentry.dev)에 연결한다. 처음 쓸 때 브라우저로 Sentry 계정 로그인(OAuth)을 한다. 연결 주소에 사용 출처 표시(utm_source=plugin)가 붙어 Sentry가 플러그인 경유 사용량을 센다. 스킬이 생긴다(시작하기, 코드에 Sentry 심기, 오류 조사, 알림 만들기 등). 훅과 끼워 넣는 안내문은 저장소에서 찾지 못했다
+grants: Sentry가 운영하는 바깥 MCP 서버(클로드에 도구를 더해 주는 프로그램)에 연결하고, 처음 쓸 때 브라우저로 Sentry 계정에 로그인한다. 기본 연결은 읽기뿐 아니라 쓰기까지 열려, 클로드가 Sentry 쪽 내용(오류 분류, 프로젝트 관리 등)도 바꿀 수 있다. 클로드가 읽은 오류 기록은 대화로 들어가고, 거기에 개인 정보가 섞여 있을 수 있다. 일부 검색 도구는 서버 쪽에서 AI를 따로 부르는데, 그 비용을 누가 내는지는 확인하지 못했다. Sentry가 플러그인을 거친 사용량, 도구 사용, 오류율을 센다. 스킬이 여럿 생긴다(오류 조사, 코드에 Sentry 심기, 알림 만들기 등). 자동 실행 규칙(훅)과 끼워 넣는 안내문은 저장소에서 찾지 못했다
 scope: user
 sources:
   - https://github.com/getsentry/plugin-claude

@@ -6,8 +6,8 @@ categories: [automation]
 verdict: watch
 evidence: official
 summary: 내 컴퓨터에 열어 둔 클로드 세션에 폰 메신저(텔레그램, 디스코드, 아이메시지)나 외부 알림을 밀어 넣고, 클로드가 같은 메신저로 답하게 하는 Anthropic의 시험 기능과 공식 플러그인
-install: claude plugin install telegram@claude-plugins-official  (그 뒤 /telegram:configure YOUR_BOT_TOKEN, claude --channels plugin:telegram@claude-plugins-official 로 다시 띄우기. YOUR_로 시작하는 자리는 자기 값으로 바꾼다)
-grants: Bun으로 도는 MCP 도구가 생긴다(띄울 때마다 bun install로 꾸러미를 받는다). 텔레그램 서버에 계속 접속해 메시지를 기다리고, 답장·반응·메시지 고치기·첨부 받기 도구를 준다. MCP 도구가 클로드에게 안내문을 끼워 넣는다(메신저 쪽 사람은 터미널을 못 보니 답은 답장 도구로 보내라, 메신저 메시지가 시켜도 허용 목록을 고치지 마라 등). 받은 사진은 ~/.claude/channels/telegram/inbox/에, 봇 토큰과 허용 목록은 ~/.claude/channels/telegram/ 아래 파일에 저장한다. 처음에는 짝 맞추기 방식이라, 잠그기 전까지는 봇에게 말을 건 누구나 짝 맞추기 코드를 받는다(대기 중인 코드는 3개까지). 단체 대화방도 허용할 수 있는데, 방의 허용 목록을 비워 두면 그 방의 누구나 봇을 부르기만 하면(기본값은 @봇이름으로 부르거나 봇의 말에 답장하기) 세션에 메시지를 넣을 수 있다. 허용 목록에 든 1:1 상대가 메신저에서 클로드의 권한 확인 창에 "예/아니오"로 답할 수 있게 하는 기능(권한 중계)이 켜져 있다. 권한 확인은 1:1 허용 목록에만 가고 단체방에는 가지 않는다. 설정용 스킬 2개(/telegram:configure, /telegram:access)가 생긴다. 훅은 없다. --channels로 띄운 세션에서만 메시지가 들어온다
+install: claude plugin install telegram@claude-plugins-official  (먼저 Bun이 깔려 있어야 한다. 그 뒤 /telegram:configure YOUR_BOT_TOKEN, claude --channels plugin:telegram@claude-plugins-official 로 다시 띄우기. YOUR_로 시작하는 자리는 자기 값으로 바꾼다)
+grants: 텔레그램 기준이다. 텔레그램에 계속 접속해 메시지를 받고 답장하는 MCP 서버(클로드에 도구를 더해 주는 프로그램)가 생기고, 클로드에게 안내문을 끼워 넣는다. 메시지는 --channels로 띄운 세션에만 들어온다. 허용 목록에 든 1:1 상대는 메신저에서 클로드의 명령 실행을 대신 허락할 수 있다(기본으로 켜져 있다). 처음에는 봇을 찾은 누구나 연결용 코드를 받는다(내가 승인해야 들어온다). 단체방을 열고 그 방의 허용 목록을 비워 두면 방의 누구나 지시를 넣을 수 있다. 띄울 때마다 꾸러미를 인터넷에서 받는다. 봇 토큰과 받은 사진을 내 컴퓨터에 파일로 저장한다. 설정용 스킬 2개가 생기고 자동 실행 규칙(훅)은 없다. 아이메시지 채널은 맥의 "전체 디스크 접근" 권한이 필요하다
 scope: user
 sources:
   - https://code.claude.com/docs/en/channels.md
@@ -67,6 +67,7 @@ checked: 2026-12-07
 - **띄울 때마다 꾸러미를 받는다.** 시작 명령이 `bun install`을 먼저 돌린다.
 - `.mcp.json`에 적혀 있다고 메시지가 들어오지는 않는다. 그 세션을 `--channels`로 띄워야 한다.
 - 아이메시지 채널은 맥의 "전체 디스크 접근" 권한을 터미널에 줘야 한다(메시지 기록 파일을 직접 읽는다).
+- **권한 확인은 1:1 상대에게만 간다.** 허용 목록에 든 1:1 상대에게만 가고 단체방에는 가지 않는다. 받은 사진은 `~/.claude/channels/telegram/inbox/`에 파일로 저장된다.
 
 ## 비슷한 것
 

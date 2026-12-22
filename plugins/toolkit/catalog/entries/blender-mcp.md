@@ -7,8 +7,8 @@ signals: ["file:*.blend"]
 verdict: watch
 evidence: single
 summary: 무료 3D 프로그램 블렌더를 클로드가 다루게 해 주는 커뮤니티 MCP 도구. 블렌더 안에서 파이썬을 실행해 장면을 꾸미고, 화면을 찍어 결과를 보고, 무료 에셋을 불러오거나 AI로 3D 모델을 만든다. 게임용 소품과 배경을 만들 때 쓴다
-install: claude mcp add blender uvx mcp-for-blender, 그다음 uvx mcp-for-blender install-addon 으로 블렌더 애드온을 깔고 블렌더 설정에서 켠다
-grants: 도구 12가지가 생긴다. 그중 하나는 열려 있는 블렌더 안에서 임의의 파이썬 코드를 실행한다. 블렌더 애드온이 내 컴퓨터에 연결 창구(소켓 서버)를 열고, 비밀번호나 암호화가 없다. 에셋 검색은 Poly Haven 등 바깥 사이트에 연결하고, AI 3D 모델·그림·영상 만들기는 바깥 유료 서비스(내 API 키나 만든 쪽의 유료 요금제)를 부른다. 익명 사용 기록(설치 번호, 도구 이름, 성공 여부, 걸린 시간, 운영체제 등)을 기본으로 보낸다. 훅이나 안내문은 없다
+install: claude mcp add blender -e DISABLE_TELEMETRY=true -e BLENDER_MCP_SAFE_MODE=1 -- uvx mcp-for-blender (사용 기록을 끄고 안전 모드를 켠 명령이다), 그다음 uvx mcp-for-blender install-addon 으로 블렌더 애드온을 깔고 블렌더 설정에서 켠다
+grants: MCP 서버(클로드에 도구를 더해 주는 프로그램)가 생겨, 열려 있는 블렌더 안에서 클로드가 아무 파이썬 코드나 실행할 수 있다. 위험한 코드를 막는 안전 모드는 기본으로 꺼져 있다. 익명 사용 기록이 기본으로 바깥에 나가고, 연구와 AI 모델 학습에 쓰일 수 있다(대화·코드·화면은 따로 동의해야 보낸다). 까는 법의 명령은 안전 모드를 켜고 기록을 끈다(DISABLE_TELEMETRY=true). 블렌더 애드온이 여는 연결 창구에 비밀번호나 암호화가 없어, 여기에 닿는 누구나 코드를 돌릴 수 있다. AI로 3D 모델·그림·영상을 만들면 바깥 유료 서비스를 불러 돈이 들고, 유료 쪽을 자동으로 먼저 고른다. 에셋 검색도 바깥에 연결한다. 프로그램은 그때 최신판을 받는다. 훅과 끼워 넣는 안내문은 없다
 scope: project
 sources:
   - https://github.com/ahujasid/mcp-for-blender
@@ -56,6 +56,7 @@ checked: 2026-12-07
 - **AI 모델 만들기는 돈이 든다.** 내 API 키로 바깥 서비스를 부르거나, 만든 쪽의 유료 요금제를 쓴다. README에 "유료 생성기를 자동으로 먼저 고른다"고 적혀 있다.
 - README의 한 줄 설치 명령은 내 컴퓨터의 여러 AI 도구 설정 파일에 항목을 더한다(백업 파일은 남긴다고 적혀 있다). 클로드 코드만 쓸 거면 위의 `claude mcp add` 쪽이 바뀌는 곳이 적다.
 - 판이 고정돼 있지 않다. `uvx mcp-for-blender`는 그때의 최신판을 받는다.
+- 기본으로 나가는 익명 사용 기록에는 설치 번호, 도구 이름, 성공 여부, 걸린 시간, 운영체제 등이 들어 있다.
 
 ## 비슷한 것
 

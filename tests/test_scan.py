@@ -231,6 +231,8 @@ class MatchTest(unittest.TestCase):
 
     def test_clean(self):
         self.assertEqual(scan.clean("a\nb\x07c"), "abc")
+        # 리눅스에서 UTF-8이 아닌 파일 이름은 파이썬이 특수 글자(서로게이트)로 바꿔 들고 있다. 그대로 두면 찍을 때 죽는다
+        self.assertEqual(scan.clean("\udcb0\udca1.txt"), "??.txt")
         self.assertEqual(len(scan.clean("x" * 100, 40)), 40)
         tail = scan.clean("a/b/" + "x" * 50 + ".xml", 40, tail=True)
         self.assertEqual((len(tail), tail[0], tail[-4:]), (40, "…", ".xml"))

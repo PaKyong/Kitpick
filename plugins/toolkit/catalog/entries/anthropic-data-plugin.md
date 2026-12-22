@@ -8,7 +8,7 @@ evidence: official
 summary: 데이터 살펴보기, SQL 쓰기, 그림 그리기, 대시보드 만들기, 내보내기 전 검증을 정해진 절차대로 하게 하는 Anthropic의 스킬 묶음. 주로 Cowork(Anthropic의 데스크톱 앱)용으로 만들었고 클로드 코드에서도 쓸 수 있다
 start: 처음 받은 표나 CSV 파일을 주고 explore-data로 훑어 달라고 한다. 이어서 analyze로 질문하고, 남에게 보내기 전에 validate-data로 숫자를 점검한다
 install: claude plugin marketplace add anthropics/knowledge-work-plugins 다음에 claude plugin install data@knowledge-work-plugins
-grants: 자동 실행 규칙(훅)은 저장소에서 보이지 않았다. 스킬 10개가 생긴다. 그중 data-context-extractor는 분석가에게 질문을 하고 데이터 창고의 표 구조를 훑은 뒤, 회사 전용 분석 스킬 폴더(SKILL.md와 참고 파일들)를 새로 만들거나 이미 있는 것을 고쳐 쓰고 zip으로 묶는다. 즉 파일을 쓴다. MCP 서버 연결 8개가 설정에 들어 있다(BigQuery, Hex, Amplitude 둘, Atlassian, Definite, 주소가 비어 있는 Snowflake와 Databricks). 각 서비스에 로그인하기 전에는 연결되지 않는다
+grants: 스킬 10개가 생기고, 그 설명이 대화마다 클로드가 읽는 글에 더해진다. 바깥 서비스에 잇는 MCP 서버(클로드에 도구를 더해 주는 프로그램) 설정 8개도 같이 들어온다(BigQuery, Snowflake, Databricks, Hex, Definite, Atlassian, Amplitude 둘). 로그인하기 전에는 연결되지 않는다고 하지만, 다른 앱(Cowork)에서 써 본 글에 나온 말이고 클로드 코드에서 어떻게 보이는지는 확인하지 못함. 스킬 하나(data-context-extractor)는 데이터 창고(Snowflake, BigQuery 등)의 표 구조를 훑고, 회사 전용 분석 스킬 파일을 새로 만들거나 이미 있는 것을 고쳐 쓴다. 자동 실행 규칙(훅)은 저장소에서 보이지 않았다
 scope: project
 sources:
   - https://raw.githubusercontent.com/anthropics/knowledge-work-plugins/main/data/README.md

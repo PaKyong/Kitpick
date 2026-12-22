@@ -6,8 +6,8 @@ categories: [quality]
 verdict: watch
 evidence: official
 summary: 클로드가 파일을 고칠 때마다 타입 오류나 빠진 import를 바로 알려 주는 언어별 공식 플러그인. 편집기가 빨간 줄을 긋는 것과 같은 검사다
-install: 언어 서버 프로그램을 먼저 깐 뒤(파이썬이면 pipx install pyright) claude plugin install pyright-lsp@claude-plugins-official
-grants: 그 언어의 파일을 처음 고칠 때 언어 서버 프로그램이 내 컴퓨터에서 뜬다. 그 뒤로 파일을 고칠 때마다 오류 목록이 클로드에게 자동으로 들어가고, 코드 위치를 찾는 읽기 전용 도구(LSP)가 하나 생긴다. 훅과 MCP 설정은 없다
+install: 언어 서버 프로그램을 먼저 깐 뒤(파이썬이면 pipx install pyright) claude plugin install pyright-lsp@claude-plugins-official, TypeScript면 npm install -g typescript-language-server typescript 다음에 claude plugin install typescript-lsp@claude-plugins-official
+grants: 그 언어의 파일을 처음 고칠 때 언어 서버(타입 오류 등을 찾는 프로그램, 따로 깔아야 한다)가 내 컴퓨터에서 뜬다. 그 뒤로 파일을 고칠 때마다 오류 목록이 클로드에게 자동으로 들어간다. 언어 서버는 메모리를 쓰고, 큰 프로젝트에서는 많이 먹을 수 있다. 코드 위치를 찾는 읽기 전용 도구(LSP)도 하나 생긴다. 자동 실행 규칙(훅)과 MCP 설정은 없다
 scope: user
 sources:
   - https://code.claude.com/docs/en/plugins/code-intelligence.md

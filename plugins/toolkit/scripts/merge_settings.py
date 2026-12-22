@@ -13,8 +13,13 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import copy
+import errno
 import json
+import os
+import secrets
+import stat
 import sys
 from pathlib import Path
 
@@ -55,14 +60,49 @@ def merge_permissions(existing: dict, template: dict) -> tuple[dict, list[str]]:
     return merged, added
 
 
-def _read_json(path: Path, what: str) -> dict:
+def read_json(path: Path, what: str) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as error:
         raise MergeError(f"{what}({path})의 JSON 문법이 깨졌다: {error}. 고치지 않았다") from None
+    except UnicodeDecodeError:
+        raise MergeError(f"{what}({path})가 UTF-8 글이 아니다. 고치지 않았다") from None
     if not isinstance(data, dict):
         raise MergeError(f"{what}({path})가 {{}} 꼴이 아니다. 고치지 않았다")
     return data
+
+
+def write_text(path: Path, text: str, follow_link: bool = False) -> None:
+    """옆에 임시 파일로 다 쓴 뒤 바꿔 끼운다. 중간에 실패해도 있던 파일은 그대로 남는다.
+
+    있던 파일의 주인과 읽기·쓰기 권한은 옮기고, 쓸 수 없는 파일이면 바꾸지 않고 멈춘다.
+    그 자리가 바로가기 링크(symlink)면 링크를 없애고 새 파일을 둔다. 받아 온 저장소에 든 링크를 따라가
+    엉뚱한 파일을 덮지 않으려는 것이다. follow_link면 링크는 두고 가리키는 파일을 바꾼다.
+    """
+    path = Path(os.path.realpath(path)) if follow_link else Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    old = os.lstat(path) if path.is_file() and not path.is_symlink() else None
+    if old and not os.access(path, os.W_OK):
+        raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(path))
+    tmp = path.with_name(f"{path.name}.{secrets.token_hex(4)}.tmp")
+    # x는 없는 이름일 때만 새로 만든다. 그 자리에 있던 파일이나 링크에는 쓰지 않는다
+    with open(tmp, "x", encoding="utf-8") as handle:
+        try:
+            if old:
+                new = os.lstat(tmp)
+                if (old.st_uid, old.st_gid) != (new.st_uid, new.st_gid):
+                    with contextlib.suppress(OSError):  # 주인을 바꾸는 것은 관리자만 된다
+                        os.chown(tmp, old.st_uid, old.st_gid)
+                os.chmod(tmp, stat.S_IMODE(old.st_mode))
+            handle.write(text)
+            handle.close()
+            os.replace(tmp, path)
+        except BaseException:
+            with contextlib.suppress(OSError):
+                handle.close()
+            with contextlib.suppress(OSError):
+                tmp.unlink()
+            raise
 
 
 def main(argv: list[str] | None = None, stdin_isatty=sys.stdin.isatty, ask=input) -> int:
@@ -74,8 +114,8 @@ def main(argv: list[str] | None = None, stdin_isatty=sys.stdin.isatty, ask=input
     args = parser.parse_args(argv)
 
     try:
-        template = _read_json(args.template, "틀")
-        existing = _read_json(args.target, "대상 설정") if args.target.exists() else {}
+        template = read_json(args.template, "틀")
+        existing = read_json(args.target, "대상 설정") if args.target.exists() else {}
         merged, added = merge_permissions(existing, template)
     except (MergeError, OSError) as error:
         print(error)
@@ -101,9 +141,21 @@ def main(argv: list[str] | None = None, stdin_isatty=sys.stdin.isatty, ask=input
         if ask("이대로 더할까요? [y/N] ").strip().lower() != "y":
             print("쓰지 않았다")
             return 0
+        # 답을 기다리는 동안 다른 곳에서 설정을 고쳤으면, 처음 읽은 내용으로 덮어 그것을 잃지 않게 멈춘다
+        try:
+            latest = read_json(args.target, "대상 설정") if args.target.exists() else {}
+        except (MergeError, OSError) as error:
+            print(error)
+            return 1
+        if latest != existing:
+            print(f"기다리는 동안 {args.target}이 바뀌었다. 쓰지 않았다. 다시 실행한다")
+            return 1
 
-    args.target.parent.mkdir(parents=True, exist_ok=True)
-    args.target.write_text(json.dumps(merged, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    try:
+        write_text(args.target, json.dumps(merged, indent=2, ensure_ascii=False) + "\n", follow_link=True)
+    except (OSError, UnicodeEncodeError) as error:
+        print(f"{args.target}에 쓰지 못했다. 바꾼 것은 없다: {error}")
+        return 1
     print(f"규칙 {len(added)}개를 더했다: {args.target}")
     return 0
 

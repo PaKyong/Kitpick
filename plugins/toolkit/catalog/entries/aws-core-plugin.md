@@ -8,7 +8,7 @@ verdict: watch
 evidence: official
 summary: AWS 설명서 검색, AWS 작업 안내 스킬 25개, 그리고 내 AWS 계정에 명령을 보내는 원격 MCP 서버를 한 번에 붙여 주는 AWS의 공식 플러그인
 install: 클로드 안에서 /plugin install aws-core@claude-plugins-official 다음에 /reload-plugins (uv 필요)
-grants: MCP 서버 하나와 자동 실행 규칙(훅) 하나가 생긴다. MCP 서버는 클로드 컴퓨터에서 uvx로 AWS의 중계 프로그램(파이썬 패키지 저장소 PyPI의 mcp-proxy-for-aws-cli 1.7.0)을 받아 띄우고, AWS가 운영하는 원격 서버(aws-mcp.us-east-1.api.aws)에 잇는다. 내 컴퓨터에 AWS 자격 증명이 있으면 모든 요청에 그 자격으로 서명해 AWS 계정에 명령을 보내는 도구(파이썬 스크립트 실행 등)가 돌고, 없으면 서명 없이 보내 설명서 검색과 스킬 찾기만 된다. 모든 요청에 설치 경로 꼬리표(INSTALL_SOURCE=agent-toolkit-core)가 붙고, 중계 프로그램의 사용 통계 수집을 끄는 옵션(--disable-telemetry)이 설정에 없어 통계가 켜진 채 돈다. 훅은 클로드가 터미널 명령이나 AWS MCP 도구를 쓰기 직전마다 파이썬 스크립트(secret-safety.py)를 돌려, AWS의 비밀값 보관 서비스(Secrets Manager)에서 비밀값을 직접 꺼내는 호출을 막는다. 권한 확인을 대신 허락하는 훅(PermissionRequest)은 아니다. 스킬 25개가 생긴다(CDK, CloudFormation, 서버리스, 컨테이너, 비용, 감시, 비밀값 관리 등). 끼워 넣는 안내문은 찾지 못했다
+grants: 터미널 명령이나 AWS 도구를 쓰기 직전마다 자동 실행 규칙(훅)이 돌아, AWS에 보관한 비밀값을 직접 꺼내는 명령을 막는다. AWS가 운영하는 바깥 서버에 잇는 MCP 서버(클로드에 도구를 더해 주는 프로그램)와 스킬 25개가 생긴다. 내 컴퓨터에 AWS 자격 증명(로그인 열쇠)이 있으면 따로 켜지 않아도 그 권한 그대로 내 AWS 계정에 명령을 보낼 수 있다. 서버에 이어 주는 중계 프로그램은 띄울 때 인터넷에서 받고, 사용 통계가 켜진 채 돈다(무엇을 보내는지는 확인하지 못함). 통계를 끄려면 MCP 설정에 --disable-telemetry 를 직접 넣는다. 플러그인이 자동으로 바뀌어 하는 일이 예고 없이 늘 수 있다. 끼워 넣는 안내문은 찾지 못했다
 scope: project
 sources:
   - https://github.com/aws/agent-toolkit-for-aws

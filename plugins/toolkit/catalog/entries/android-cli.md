@@ -9,7 +9,7 @@ evidence: single
 summary: 구글이 AI 에이전트가 쓰기 좋게 만든 안드로이드 개발 명령줄 도구. 클로드가 프로젝트를 만들고, 빌드하고, 화면 속 가짜 폰(에뮬레이터)에 띄워 화면을 읽고 누를 수 있다. 구글이 쓴 스킬 묶음도 같이 나온다
 start: 클로드에게 "새 화면을 만들고, 에뮬레이터에 띄워서 목록이 스크롤되는지 눌러 봐"처럼 부탁한다
 install: 구글 안내 페이지(https://developer.android.com/tools/agents)에서 Android CLI를 받아 깐 뒤 android init. 스킬 묶음만 쓰려면 클로드 안에서 /plugin marketplace add android/skills 다음에 /plugin install android-skills@android-skills
-grants: 터미널에 android 라는 명령이 생긴다. android init 을 돌리면 컴퓨터에서 찾아낸 모든 AI 도구의 스킬 폴더에 사용 안내 스킬(android-cli)을 넣는다. 스킬 플러그인을 깔면 스킬 42개가 생기고, 플러그인 설정 파일에 훅이나 MCP 서버는 적혀 있지 않다. 어떤 명령과 옵션을 썼는지를 구글이 모은다(명령에 --no-metrics 를 붙이면 끈다)
+grants: android 명령을 쓰면 어떤 명령과 옵션을 썼는지와 이름을 지운 오류 기록을 구글이 모은다(끄려면 명령마다 --no-metrics 를 붙인다). 터미널에 이 명령이 생겨, 클로드가 개발 환경(Android SDK)을 깔고 앱을 빌드해서 에뮬레이터(화면 속 가짜 폰)나 연결된 폰에 띄워 눌러 볼 수 있다. 구글의 원격 실제 기기도 쓸 수 있는데 비용은 확인하지 못했다. 설치 단계의 android init 은 이 프로젝트만이 아니라 컴퓨터에서 찾아낸 모든 AI 도구의 스킬 폴더에 사용 안내 스킬을 넣는다. 스킬 플러그인까지 깔면 스킬 42개가 한꺼번에 들어와 매번 실리는 글이 길어진다. 플러그인 설정 파일에 훅(자동 실행 규칙)이나 MCP 서버는 적혀 있지 않다
 scope: project
 sources:
   - https://developer.android.com/tools/agents/android-cli

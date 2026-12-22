@@ -7,7 +7,7 @@ verdict: watch
 evidence: single
 summary: 자동화 서비스 Zapier에 연결해 둔 지메일, 슬랙, 구글 시트, 허브스팟 같은 앱을 클로드가 "메일 보내", "시트에 한 줄 넣어"처럼 말 한마디로 다루게 하고, 반복되는 일은 Zapier 자동화(Zap)로 만들어 주는 Zapier의 공식 플러그인
 install: claude plugin install zapier@claude-plugins-official
-grants: Zapier 서버(mcp.zapier.com)에 연결하는 원격 MCP 도구가 생긴다. 처음에는 Zapier 로그인을 거쳐야 도구가 보인다. 스킬 4개(연결 돕기, 처음 써 보기 안내, 반복 작업 알아채기, 상태 점검)가 들어 있고, 그중 "반복 작업 알아채기" 스킬은 같은 요청을 두 번 하거나 습관·일정을 말하면 Zap으로 만들자고 먼저 제안하도록 적혀 있다. 훅은 없다. 도구 호출은 Zapier 요금제의 작업 수(task)를 쓴다
+grants: Zapier의 바깥 MCP 서버(클로드에 도구를 더해 주는 프로그램)에 연결하고, 데이터가 Zapier를 거쳐 간다. 로그인해야 도구가 보이고, 그 뒤로는 메일 보내기나 메시지 올리기가 연결된 내 계정으로 바로 일어난다. 도구 호출이 성공할 때마다 Zapier 요금제의 작업 수를 써서(2027년 1월 5일까지는 0개) 한도가 금방 찰 수 있다. 한도를 넘으면 호출이 멈추고, 추가 과금을 켜 두었으면 계속 돌면서 돈이 더 나간다. 스킬 4개가 생긴다. 처음 써 보기 스킬은 묻기 전에 메일함 같은 연결된 앱을 먼저 읽도록 적혀 있고, 반복 작업 알아채기 스킬은 같은 요청을 두 번 하거나 습관·일정을 말하면 Zapier 자동화로 만들자고 먼저 제안한다. 자동 실행 규칙(훅)은 없다
 scope: user
 sources:
   - https://github.com/zapier/zapier-mcp/tree/main/plugins/zapier

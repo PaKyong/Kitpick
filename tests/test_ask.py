@@ -112,6 +112,26 @@ class NormalizeLinkTest(unittest.TestCase):
         )
         self.assertEqual(normalize_link("https://www.youtube.com/watch?v=AbC&utm_source=x"), "youtube.com/watch?v=AbC")
 
+    def test_official_docs_page_is_one_link_in_any_form(self):
+        """설명 파일의 출처는 `.md`가 붙은 영어 주소다. 브라우저에는 `.md`가 없고, 언어에 따라 `ko` 등이 들어간다."""
+        page = normalize_link("https://code.claude.com/docs/en/sandboxing.md")
+        for link in (
+            "https://code.claude.com/docs/en/sandboxing",
+            "https://code.claude.com/docs/ko/sandboxing",
+            "https://code.claude.com/docs/zh-CN/sandboxing#configure",
+            "code.claude.com/docs/en/sandboxing/",
+            "https://code.claude.com/docs/en/sandboxing?ref=x",
+            "https://code.claude.com/docs/ko/sandboxing?gclid=1#top",
+        ):
+            self.assertEqual(normalize_link(link), page, link)
+        self.assertEqual(
+            normalize_link("https://code.claude.com/docs/ko/plugins/install"),
+            normalize_link("https://code.claude.com/docs/en/plugins/install.md"),
+        )
+        # 다른 곳의 .md는 파일 이름이라 떼지 않는다
+        self.assertEqual(normalize_link("https://github.com/a/b/blob/main/x.md"), "github.com/a/b/blob/main/x.md")
+        self.assertEqual(normalize_link("https://example.com/docs/ko/x.md"), "example.com/docs/ko/x.md")
+
     def test_link_query(self):
         self.assertEqual(link_query("https://x.com/a"), "x.com/a")
         self.assertEqual(link_query("docs.anthropic.com/en/x"), "docs.anthropic.com/en/x")
@@ -132,6 +152,16 @@ class FindTest(unittest.TestCase):
             matches(find(entries, [], "github.com/obra/superpowers/blob/main/README.md")), [("superpowers", "repo")]
         )
         self.assertEqual(matches(find(entries, [], "https://docs.example.com/tool/setup")), [("tool", "link")])
+
+    def test_every_official_docs_source_is_found_by_browser_address(self):
+        """진짜 목록에서 첫째 출처가 공식 문서인 것은 브라우저 주소로 물어도 본거지(link)로 나와야 한다."""
+        _, entries, _ = catalog._load(CATALOG)
+        homes = [(e, e["sources"][0]) for e in entries if e["sources"][0].startswith("https://code.claude.com/docs/en/")]
+        self.assertTrue(homes)
+        for e, source in homes:
+            page = source.split("#")[0].removesuffix(".md")
+            for link in (page, page.replace("/docs/en/", "/docs/ko/")):
+                self.assertEqual(ask._link_match(e, ask.link_query(link)), "link", (e["id"], link))
 
     def test_find_cited_source_is_weaker_than_link(self):
         guard = entry("guard", sources=[

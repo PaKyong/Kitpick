@@ -8,7 +8,7 @@ evidence: official
 summary: 클로드가 쓸 도구를 내가 직접 만들 때(MCP 서버 만들기) 무엇을 어떤 모양으로 만들지 먼저 묻고, 그에 맞는 뼈대를 잡아 주는 Anthropic 공식 스킬 3개 묶음
 start: 클로드에게 "사내 일정 API를 클로드에서 쓰게 MCP 서버를 만들어 줘"처럼 만들 도구를 말한다. 무엇에 연결하는지 등 몇 가지를 묻고 뼈대를 잡아 준다
 install: claude plugin install mcp-server-dev@claude-plugins-official
-grants: 스킬 3개(build-mcp-server, build-mcp-app, build-mcpb)가 생긴다. MCP 서버를 만들자고 하면 클로드가 알아서 읽는다. 자동 실행 규칙(훅)과 MCP 서버 설정은 없다. 스킬을 쓰면 클로드가 Anthropic 문서(claude.com/docs/llms-full.txt)를 내려받아 읽도록 적혀 있다
+grants: 클로드에 도구를 더해 주는 프로그램(MCP 서버)을 만드는 스킬 3개가 생긴다. MCP 서버를 만들자고 하면 클로드가 알아서 읽고, 몇 가지를 물은 뒤 뼈대를 만든다. 그 밖에는 동작하지 않는다. 스킬을 쓰면 시작할 때 Anthropic 문서 전체를 인터넷에서 내려받아 읽도록 적혀 있어, 대화 공간을 많이 쓸 수 있다(얼마나 쓰는지는 확인하지 못함). 자동 실행 규칙(훅)과 MCP 서버 설정은 없다
 scope: user
 sources:
   - https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev
@@ -43,7 +43,7 @@ MCP(Model Context Protocol)는 클로드 같은 AI가 바깥 서비스나 프로
 
 - MCP 공식 문서(modelcontextprotocol.io)의 "Build with Agent Skills" 페이지가 MCP 개발용 기본 스킬 묶음으로 이 플러그인을 소개하고, 클로드 코드에서 까는 법을 적었다.
 - 깔면 스킬만 생긴다. 저장소에서 훅 설정, MCP 서버 설정 파일(`.mcp.json`), 명령 파일을 찾아봤는데 없었다. 부를 때만 동작한다.
-- 저장소 기록상 이 폴더는 2026-04-28에 마지막으로 고쳐졌다.
+- 저장소 기록상 스킬 내용이 마지막으로 크게 고쳐진 것은 2026-04-28이다. 2026-12-16에는 Anthropic 서버 주소 목록에 한 줄이 더해졌다(2026-12-22 확인).
 
 아쉬운 점: 검색에 걸린 것은 대부분 같은 스킬을 옮겨 놓은 목록 사이트였다. 그래서 "만드는 순서가 좋다"는 판단도 공식 문서의 설명에 기댄 것이다. 써 본 사람의 글이 나오면 다시 본다.
 
@@ -55,6 +55,6 @@ MCP(Model Context Protocol)는 클로드 같은 AI가 바깥 서비스나 프로
 
 ## 비슷한 것
 
-- **mcp-builder 스킬**(github.com/anthropics/skills): Anthropic의 예시 스킬 모음에 있는 MCP 서버 만들기 안내. 조사와 계획, 구현, 검토와 시험, 평가 만들기 네 단계로 나누고, 마지막에 "AI가 이 서버로 실제 질문 10개를 풀 수 있는가"를 시험하는 평가 스크립트가 딸려 있다. 이 스크립트는 클로드 API를 직접 부르므로 API 키와 비용이 든다. 기본 모델 값이 `claude-3-7-sonnet-20250219`로 오래된 모델이라, 쓰려면 바꿔야 할 수 있다. 처음 시작이라면 더 새로 고쳐진 mcp-server-dev를 먼저 권한다(mcp-builder 폴더는 2026-10-28에 마지막으로 고쳐졌다).
+- **mcp-builder 스킬**(github.com/anthropics/skills): Anthropic의 예시 스킬 모음에 있는 MCP 서버 만들기 안내. 조사와 계획, 구현, 검토와 시험, 평가 만들기 네 단계로 나누고, 마지막에 "AI가 이 서버로 실제 질문 10개를 풀 수 있는가"를 시험하는 평가 스크립트가 딸려 있다. 이 스크립트는 클로드 API를 직접 부르므로 API 키와 비용이 든다. 기본 모델 값이 `claude-3-7-sonnet-20250219`로 오래된 모델이라, 쓰려면 바꿔야 할 수 있다. 처음 시작이라면 MCP 공식 문서가 직접 가리키는 mcp-server-dev를 먼저 권한다(mcp-builder 폴더는 2026-10-28에 마지막으로 고쳐졌다).
 - [/claude-api](claude-api-skill.md): MCP 서버가 아니라 클로드를 부르는 앱 쪽을 도와준다.
 - 이미 만들어진 MCP 서버를 클로드에 붙이는 것은 기본 명령 `/mcp`로 한다.
