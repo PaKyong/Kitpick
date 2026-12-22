@@ -1,4 +1,4 @@
-# UsefulClaude
+# Kitpick
 
 클로드 코드(Claude Code)를 잘 쓰는 도구와 방법을 클로드가 찾아 모으고, 분야별로 골라 근거와 함께 추천하는 저장소다. 플러그인(클로드에 기능을 더하는 묶음) `toolkit`으로 깔면 어느 프로젝트에서든 명령 한 줄로 그 프로젝트에 맞는 추천을 받고(`/toolkit:setup`), "이거 쓸 만해?"라고 물을 수 있다(`/toolkit:ask`).
 
@@ -78,11 +78,11 @@ SNS나 쇼츠에서 "클로드 잘 쓰는 법"이라며 플러그인과 스킬(�
 **1. 플러그인 깔기.** 터미널에서 친다. 컴퓨터마다 한 번이면 된다.
 
 ```bash
-claude plugin marketplace add PaKyong/UsefulClaude
+claude plugin marketplace add PaKyong/Kitpick
 ```
 
 ```bash
-claude plugin install toolkit@usefulclaude
+claude plugin install toolkit@kitpick
 ```
 
 첫 줄은 이 저장소를 "플러그인을 받아 오는 곳"(마켓플레이스)으로 등록하고, 둘째 줄은 거기서 `toolkit`을 깐다. 깐 뒤에는 클로드를 다시 띄운다.
@@ -220,20 +220,30 @@ claude plugin install foo@bar --scope project
 공식 목록이 아닌 마켓플레이스는 자동 업데이트가 기본으로 꺼져 있다. 직접 받으려면:
 
 ```bash
-claude plugin marketplace update usefulclaude
+claude plugin marketplace update kitpick
 ```
 
 ```bash
-claude plugin update toolkit@usefulclaude
+claude plugin update toolkit@kitpick
 ```
 
-그다음 클로드 안에서 `/reload-plugins`를 치거나 클로드를 다시 띄운다. 자동 업데이트를 켜려면 클로드 안에서 `/plugin` → Marketplaces 탭 → `usefulclaude`를 골라 켠다.
+그다음 클로드 안에서 `/reload-plugins`를 치거나 클로드를 다시 띄운다. 자동 업데이트를 켜려면 클로드 안에서 `/plugin` → Marketplaces 탭 → `kitpick`을 골라 켠다.
 
 `plugin.json`에 판 번호(`version`)를 적지 않아서, 이 저장소에 커밋이 올라올 때마다 새 판으로 잡힌다.
 
 목록의 판단 칸에 새 값이 생긴 뒤(예: 2026-12-08의 "써 볼 만함")에는 플러그인을 업데이트해야 이 저장소 안에서 `/toolkit:ask`가 돈다. 옛 플러그인은 새 값을 몰라 "목록에 문제"로 보고 멈춘다.
 
-### 지우기
+### 전에 usefulclaude로 깔았다면
+
+2026-12-22에 저장소 이름을 UsefulClaude에서 Kitpick으로 바꿨다. 전에 깐 것은 그대로 써도 된다. `/toolkit:setup`과 `/toolkit:ask`도, 남긴 초안도 그대로이고 업데이트도 된다. 다만 내 컴퓨터에는 옛 이름으로 등록돼 있으니, 이 문서의 터미널 명령과 초안 폴더 이름에서 `kitpick`을 `usefulclaude`로 바꿔 읽는다.
+
+이 저장소 폴더에서 `/toolkit:ask`를 쓴다면 플러그인을 먼저 업데이트한다. 이름을 바꾸기 전 판은 이 폴더를 알아보지 못해, 쌓인 초안을 목록에 넣지 못한다.
+
+내 컴퓨터의 이름까지 새것으로 맞추려면 클로드를 모두 끄고 아래를 차례로 친다. 새 이름으로 깔기만 하면 옛것과 새것이 둘 다 깔려 있게 된다.
+
+```bash
+mv ~/.claude/plugins/data/toolkit-usefulclaude ~/.claude/plugins/data/toolkit-kitpick
+```
 
 ```bash
 claude plugin uninstall toolkit@usefulclaude
@@ -243,7 +253,23 @@ claude plugin uninstall toolkit@usefulclaude
 claude plugin marketplace remove usefulclaude
 ```
 
-지우면 쌓인 초안도 같이 지워진다. 초안을 남기려면 첫째 명령을 `claude plugin uninstall toolkit@usefulclaude --keep-data`로 친다. 둘째 명령에는 이 옵션이 없고, 둘째만 쳐도 플러그인과 초안이 같이 지워진다. 프로젝트에 남은 `.claude/toolkit-setup.json`, `.claude/toolkit-guide.md`와 `.claude/settings.json`에 합친 규칙은 그대로 있다.
+그다음 [빠르게 시작](#빠르게-시작)의 두 명령을 친다.
+
+- 첫째 줄은 `/toolkit:ask`가 남긴 초안을 새 이름의 폴더로 옮긴다. 플러그인을 지우면 옛 폴더도 지워지므로 꼭 먼저 한다. 그런 폴더가 없다고 나오면 옮길 초안이 없는 것이니 넘어간다.
+- 새 이름으로 이미 깔아서 써 봤다면 `toolkit-kitpick` 폴더가 있을 수 있다. 그때는 첫째 줄 대신 `cp -Rn ~/.claude/plugins/data/toolkit-usefulclaude/drafts ~/.claude/plugins/data/toolkit-kitpick/`로 초안만 합친다(이름이 같은 초안은 덮어쓰지 않는다).
+- `--scope project`나 `--scope local`로 깔았다면 그 프로젝트 폴더에서, 지우는 명령과 다시 까는 명령에 같은 `--scope`를 붙인다. `project`는 `.claude/settings.json`이 바뀌므로 커밋해서 팀과 맞춘다.
+
+### 지우기
+
+```bash
+claude plugin uninstall toolkit@kitpick
+```
+
+```bash
+claude plugin marketplace remove kitpick
+```
+
+지우면 쌓인 초안도 같이 지워진다. 초안을 남기려면 첫째 명령을 `claude plugin uninstall toolkit@kitpick --keep-data`로 친다. 둘째 명령에는 이 옵션이 없고, 둘째만 쳐도 플러그인과 초안이 같이 지워진다. 프로젝트에 남은 `.claude/toolkit-setup.json`, `.claude/toolkit-guide.md`와 `.claude/settings.json`에 합친 규칙은 그대로 있다.
 
 ## 내 컴퓨터에서 바뀌는 것
 
@@ -253,7 +279,7 @@ claude plugin marketplace remove usefulclaude
   - 세팅한 프로젝트의 `.claude/toolkit-setup.json`: 고른 것과 고르지 않은 것
   - 세팅한 프로젝트의 `.claude/toolkit-guide.md`: 고른 도구와 방법 쓰는 법을 모은 안내 문서
   - 세팅한 프로젝트의 `.claude/settings.json`: 막는 규칙(묻기·금지). 좋다고 했을 때만
-  - `~/.claude/plugins/data/toolkit-usefulclaude/drafts/`: `/toolkit:ask`가 남긴 초안
+  - `~/.claude/plugins/data/toolkit-kitpick/drafts/`: `/toolkit:ask`가 남긴 초안
   - (이 저장소 폴더에서 초안을 목록에 넣을 때만 이 저장소의 `entries/`와 분야별 표도 고친다)
 - **이 플러그인이 미리 허락해 둔 것**은 읽기만 하는 스크립트뿐이다.
 
@@ -350,6 +376,7 @@ claude --plugin-dir ./plugins/toolkit
 - 2026-12-22: 권한 설정 틀에 예시 파일(`.env.example`)을 여는 예외를 더했다. 전에 이 틀을 넣은 프로젝트에서 `/toolkit:setup`을 다시 실행하면 빠진 규칙이 있다고 알려 준다.
 - 2026-12-22: 고장 여섯 가지를 고쳤다. 이미 쓰는 플러그인(claude.ai 계정에서 온 것 등)을 또 권하던 것, 규칙이 다 들어 있는 권한 설정 틀을 또 권하던 것, 설정 파일을 쓰다 실패하면 내용이 사라지던 것, 브라우저에서 복사한 공식 문서 주소로 물으면 못 찾던 것, 글자가 깨진 파일 이름 하나에 세팅이 멈추던 것, 파이썬 임시 폴더가 git에 잡히던 것.
 - 2026-12-22: `/toolkit:setup`에서 도구를 고르면 설치 명령을 주기 전에 깔면 생기는 일을 보여 주고 뺄 것을 묻는다. 안내 문서에도 같은 내용이 들어간다.
+- 2026-12-22: 이름을 UsefulClaude에서 Kitpick으로 바꿨다. 플러그인 이름(`toolkit`)과 명령은 그대로다. 전에 깐 사람은 [전에 usefulclaude로 깔았다면](#전에-usefulclaude로-깔았다면)을 본다.
 - 다음: `/research`를 몇 번 더 손으로 돌려 보고, 보고서가 쓸 만하면 주 1회 예약 실행으로 바꾼다. 무엇을 왜 만드는지와 단계별 계획은 [설계 문서](docs/superpowers/specs/2026-12-04-toolkit-design.md)에 있다.
 
 ## 근거
@@ -362,6 +389,7 @@ claude --plugin-dir ./plugins/toolkit
 - [권한 공식 문서](https://code.claude.com/docs/en/permissions): 규칙을 금지, 묻기, 허용 순서로 본다는 것 (2026-12-22 확인)
 - `claude plugin install --help`(`--scope` 기본값 `user`), `claude mcp add --help`(`--scope` 기본값 `local`) (2026-12-08, 이 컴퓨터에서 확인)
 - [마켓플레이스 만들기 공식 문서](https://code.claude.com/docs/en/plugins/create-marketplace): 저장소를 마켓플레이스로 등록해 플러그인을 까는 법 (2026-12-22 확인)
+- [저장소 이름 바꾸기 GitHub 문서](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository): 이름을 바꿔도 옛 주소로 받는 것이 새 주소로 이어진다는 것. 옛 이름으로 깐 것이 그대로 업데이트된다는 것과, 초안을 먼저 옮기면 지우고 다시 깔아도 남는다는 것은 임시 설정 폴더에서 해 봤다 (2026-12-22 확인)
 - [플러그인 불러오기 공식 문서](https://code.claude.com/docs/en/plugins/loading): `version`을 적지 않으면 커밋으로 판을 정한다는 것 (2026-12-07 확인), `project` 범위로 켜 둔 플러그인을 깔려면 마켓플레이스부터 등록해야 한다는 것 (2026-12-22 확인)
 - [플러그인 정보 파일 공식 문서](https://code.claude.com/docs/en/plugins/manifest-reference): 초안을 두는 플러그인 데이터 폴더(`${CLAUDE_PLUGIN_DATA}`)의 위치와 이름 짓는 법, 업데이트 뒤에도 남고 플러그인을 지우면 같이 지워진다는 것 (2026-12-22 확인)
 - [스킬 공식 문서](https://code.claude.com/docs/en/skills): `disable-model-invocation`을 적지 않으면 클로드가 알아서 부를 수 있다는 것 (2026-12-07 확인), 자동 모드에서는 `allowed-tools`에 적은 명령도 막힐 수 있다는 것 (2026-12-22 확인)

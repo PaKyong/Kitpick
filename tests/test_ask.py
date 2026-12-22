@@ -84,7 +84,7 @@ class TempDirTest(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
         self.dir = Path(self._tmp.name)
 
-    def make_home_repo(self, folder=None, name="usefulclaude"):
+    def make_home_repo(self, folder=None, name="kitpick"):
         """이 저장소 꼴을 흉내 낸 폴더. 설명 파일은 비어 있다."""
         folder = folder or self.dir / "home"
         (folder / ".claude-plugin").mkdir(parents=True)
