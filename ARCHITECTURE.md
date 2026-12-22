@@ -53,7 +53,7 @@ flowchart LR
 
 | 자리 | 무엇 | 플러그인에 들어가나 |
 |---|---|---|
-| `.claude-plugin/marketplace.json` | 이 저장소를 "플러그인을 받아 오는 곳"(마켓플레이스) `usefulclaude`로 등록한다 | 아니오 (저장소 자체의 등록) |
+| `.claude-plugin/marketplace.json` | 이 저장소를 "플러그인을 받아 오는 곳"(마켓플레이스) `kitpick`으로 등록한다 | 아니오 (저장소 자체의 등록) |
 | `plugins/toolkit/.claude-plugin/plugin.json` | 플러그인 정보. 판 번호를 적지 않아 커밋마다 새 판이 된다 | 예 |
 | `plugins/toolkit/catalog/` | 목록. `entries/`(설명 파일), `categories.json`(분야), `README.md`(분야별 표, 스크립트가 만듦), `WRITING.md`(설명 파일 쓰는 법), `RESEARCH.md`(조사하는 법) | 예 |
 | `plugins/toolkit/skills/` | 명령 둘의 안내문: `setup/SKILL.md`, `ask/SKILL.md` | 예 |
@@ -300,10 +300,10 @@ checked: 2026-12-04
    링크는 비교하기 전에 꼴을 맞춘다. 클로드 코드 공식 문서는 브라우저 주소(`…/docs/ko/sandboxing`)와 설명 파일에 적힌 주소(`…/docs/en/sandboxing.md`)가 같은 쪽으로 맞고, 물음표 뒤에 붙은 값은 뺀다.
 
 3. **하고 싶은 일 질문.** 클로드가 분야 1~3개를 고르고, `ask.py list`로 그 분야의 짧은 목록을 받아 5개까지 고른다.
-4. **목록에 없으면 조사.** `RESEARCH.md`와 `WRITING.md`의 기준으로 조사해서 답하고, 설명 파일 꼴의 초안을 `~/.claude/plugins/data/toolkit-usefulclaude/drafts/<id>.md`에 남긴다. `ask.py check-draft`로 검사한다. 물어본 프로젝트에는 아무것도 쓰지 않는다.
+4. **목록에 없으면 조사.** `RESEARCH.md`와 `WRITING.md`의 기준으로 조사해서 답하고, 설명 파일 꼴의 초안을 `~/.claude/plugins/data/toolkit-kitpick/drafts/<id>.md`에 남긴다. `ask.py check-draft`로 검사한다. 물어본 프로젝트에는 아무것도 쓰지 않는다.
 5. **이 저장소에서만: 초안을 목록에 넣기.** 쌓인 초안(`ask.py drafts`)을 보여 주고, 고른 초안마다 확인하는 에이전트를 띄워 출처와 까는 법을 다시 보게 한다. 그다음 `ask.py adopt`가 초안을 `entries/`로 옮기고 초안은 지운다. 표를 다시 만들고 검사와 테스트를 돌린다. 커밋은 사람이 정한다.
 
-"이 저장소"인지는 `.claude-plugin/marketplace.json`의 이름이 `usefulclaude`이고 `plugins/toolkit/catalog/categories.json`이 있는지로 본다. 이 저장소에서는 설치된 플러그인 안의 목록이 아니라 이 폴더의 목록을 읽는다. 아직 커밋하지 않은 설명 파일까지 보이게 하려는 것이다.
+"이 저장소"인지는 `.claude-plugin/marketplace.json`의 이름이 `kitpick`이고 `plugins/toolkit/catalog/categories.json`이 있는지로 본다. 이 저장소에서는 설치된 플러그인 안의 목록이 아니라 이 폴더의 목록을 읽는다. 아직 커밋하지 않은 설명 파일까지 보이게 하려는 것이다.
 
 사용자가 명령을 치지 않았는데 클로드가 알아서 이 안내문을 부른 경우에는 목록에서만 답한다. 웹 조사 전에 한 번 묻고, 5단계는 하지 않는다.
 
@@ -347,7 +347,7 @@ checked: 2026-12-04
 | `<프로젝트>/.claude/toolkit-setup.json` | `setup.py record` | 지난 선택 |
 | `<프로젝트>/.claude/toolkit-guide.md` | `setup.py record` | 고른 도구와 방법 쓰는 법을 모은 안내 문서. 세팅마다 새로 쓴다 |
 | `<프로젝트>/.claude/settings.json` | `merge_settings.py` | 합친 권한 규칙 |
-| `~/.claude/plugins/data/toolkit-usefulclaude/drafts/` | `/toolkit:ask` | 초안. 플러그인을 지우면 같이 지워진다. `claude --plugin-dir`로 불러온 판은 `toolkit-inline/drafts/`에 쌓인다 |
+| `~/.claude/plugins/data/toolkit-kitpick/drafts/` | `/toolkit:ask` | 초안. 플러그인을 지우면 같이 지워진다. 이름을 바꾸기 전에 `usefulclaude`로 깐 것은 `toolkit-usefulclaude/drafts/`에 쌓인다. `claude --plugin-dir`로 불러온 판은 `toolkit-inline/drafts/`에 쌓인다 |
 | `plugins/toolkit/catalog/entries/` | 사람, `ask.py adopt`, `/research` | 설명 파일 |
 | `plugins/toolkit/catalog/README.md` | `catalog.py index` | 분야별 표 |
 | `reports/research-state.json` | `research.py record` | 자동 조사의 기준 |

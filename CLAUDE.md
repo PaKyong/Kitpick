@@ -30,7 +30,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```
 README.md           처음 보는 사람용 소개, 설치·업데이트·시험해 보는 법, 깐 것이 어디까지 적용되는지(설치 범위)
 ARCHITECTURE.md     안에서 어떻게 돌아가나: 목록, 명령 셋의 흐름, 스크립트, 남는 파일, 안전장치. 스크립트나 스킬 안내문을 바꾸면 같이 고친다
-.claude-plugin/      이 저장소를 마켓플레이스 usefulclaude로 등록 (marketplace.json)
+.claude-plugin/      이 저장소를 마켓플레이스 kitpick으로 등록 (marketplace.json)
 docs/               방법 정리. 주제마다 한 파일 (형식은 docs/README.md)
 docs/superpowers/    설계 문서(specs/)와 구현 계획(plans/)
 plugins/toolkit/catalog/   목록. 도구나 방법 하나마다 설명 파일 하나 (entries/), 분야 14칸 (categories.json)
@@ -51,6 +51,7 @@ reports/            조사 기록. 무엇을 썼고, 무엇을 살펴보고 뺐�
 
 2026-12-08 기준.
 
+- 2026-12-22에 저장소와 마켓플레이스 이름을 UsefulClaude(`usefulclaude`)에서 Kitpick(`kitpick`)으로 바꿨다. 플러그인 이름 `toolkit`과 명령은 그대로다. `docs/superpowers/`의 옛 이름은 그때 기록이라 고치지 않는다.
 - 정리 글 하나: 권한 설정 [docs/permissions.md](docs/permissions.md), 틀은 `plugins/toolkit/templates/project/permissions-guard.json`(묻기·금지)과 `permissions-allow.json`(허용)
 - 목록에 설명 파일 101개: 추천 33, 써 볼 만함 25, 지켜보기 38, 비추천 5. 14개 분야를 모두 한 번씩 조사했다. 한 분야에 설명 파일 12개, 추천 3개까지고, 조사와 물어보기가 같이 쓴다. 새로 찾은 것이 이미 있는 것과 같은 일을 하면 약한 쪽을 뺀다. 분야별 표는 [plugins/toolkit/catalog/README.md](plugins/toolkit/catalog/README.md), 조사 기록과 요약(먼저 볼 추천 다섯 개 포함)은 [reports/2026-12-first-research.md](reports/2026-12-first-research.md).
 - 판단은 넷이다: 추천, 써 볼 만함, 지켜보기, 비추천. 기준은 [WRITING.md](plugins/toolkit/catalog/WRITING.md)의 "판단 네 가지"에 있다. 써 볼 만함은 2026-12-08에 더했다([설계](docs/superpowers/specs/2026-12-08-setup-try-grade-design.md)).

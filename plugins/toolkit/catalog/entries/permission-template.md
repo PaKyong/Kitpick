@@ -26,7 +26,7 @@ checked: 2026-12-22
 - 묻기: `git push`. 저장소 밖으로 나간다. 보통 쓰는 꼴만 잡는다(아래 "조심할 점").
 - 읽기 금지: 클로드를 켠 폴더 아래의 `.env`, `.env.*`, `secrets/`(얼마나 깊이 있든). 비밀번호나 키가 들어 있는 파일이다. 읽기를 금지하면 클로드의 고치기·만들기 도구도 같이 막힌다. 진짜 값 없이 자리만 보여 주는 `.env.example`은 예외로 열어 둔다. 다만 완전히 막히는 것은 아니다(아래 "조심할 점").
 
-자세한 설명과 규칙은 [권한 설정 글](https://github.com/PaKyong/UsefulClaude/blob/main/docs/permissions.md)에 있다.
+자세한 설명과 규칙은 [권한 설정 글](https://github.com/PaKyong/Kitpick/blob/main/docs/permissions.md)에 있다.
 
 ## 언제 쓰나
 

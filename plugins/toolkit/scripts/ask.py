@@ -19,7 +19,7 @@ from pathlib import Path
 
 import catalog
 
-HOME_MARKETPLACE = "usefulclaude"
+HOME_MARKETPLACE = "kitpick"
 CATALOG_DIR = Path(__file__).resolve().parent.parent / "catalog"
 LIMIT = 10
 MATCH_ORDER = ("link", "cited", "repo", "exact", "partial")
@@ -91,7 +91,7 @@ def github_repo(link: str) -> str | None:
 
 
 def is_home_repo(project: Path) -> bool:
-    """이 저장소(마켓플레이스 usefulclaude)인지 본다.
+    """이 저장소(마켓플레이스 kitpick)인지 본다.
 
     상관없는 프로젝트를 이 저장소로 보지 않는 것까지만 지킨다. 이 저장소를 베낀 폴더도 참이 된다.
     """
