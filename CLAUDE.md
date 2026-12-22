@@ -52,7 +52,7 @@ reports/            조사 기록. 무엇을 썼고, 무엇을 살펴보고 뺐�
 2026-12-08 기준.
 
 - 정리 글 하나: 권한 설정 [docs/permissions.md](docs/permissions.md), 틀은 `plugins/toolkit/templates/project/permissions-guard.json`(묻기·금지)과 `permissions-allow.json`(허용)
-- 목록에 설명 파일 101개: 추천 34, 써 볼 만함 24, 지켜보기 38, 비추천 5. 14개 분야를 모두 한 번씩 조사했다. 한 분야에 설명 파일 12개, 추천 3개까지고, 조사와 물어보기가 같이 쓴다. 새로 찾은 것이 이미 있는 것과 같은 일을 하면 약한 쪽을 뺀다. 분야별 표는 [plugins/toolkit/catalog/README.md](plugins/toolkit/catalog/README.md), 조사 기록과 요약(먼저 볼 추천 다섯 개 포함)은 [reports/2026-12-first-research.md](reports/2026-12-first-research.md).
+- 목록에 설명 파일 101개: 추천 33, 써 볼 만함 25, 지켜보기 38, 비추천 5. 14개 분야를 모두 한 번씩 조사했다. 한 분야에 설명 파일 12개, 추천 3개까지고, 조사와 물어보기가 같이 쓴다. 새로 찾은 것이 이미 있는 것과 같은 일을 하면 약한 쪽을 뺀다. 분야별 표는 [plugins/toolkit/catalog/README.md](plugins/toolkit/catalog/README.md), 조사 기록과 요약(먼저 볼 추천 다섯 개 포함)은 [reports/2026-12-first-research.md](reports/2026-12-first-research.md).
 - 판단은 넷이다: 추천, 써 볼 만함, 지켜보기, 비추천. 기준은 [WRITING.md](plugins/toolkit/catalog/WRITING.md)의 "판단 네 가지"에 있다. 써 볼 만함은 2026-12-08에 더했다([설계](docs/superpowers/specs/2026-12-08-setup-try-grade-design.md)).
 - 설명 파일과 정리 글(`docs/`)에 써 봤는지는 적지 않는다. 2026-12-08에 뺐다. 거의 다 "조사만 함"이라 정보가 되지 않았고, 받은 사람에게는 목록 만든 쪽의 경험일 뿐이었다([설계 문서](docs/superpowers/specs/2026-12-04-toolkit-design.md)의 "고친 내용 (2026-12-08)").
 - 플러그인 `toolkit`으로 묶었다. 어느 프로젝트에서든 `/toolkit:setup`으로 분야를 골라 추천을 받는다. 설치하는 법은 [README.md](README.md).

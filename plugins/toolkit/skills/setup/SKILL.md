@@ -126,6 +126,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/setup.py" details --ids <고른 id들> --
      ```bash
      python3 "${CLAUDE_PLUGIN_ROOT}/scripts/merge_settings.py" "${CLAUDE_PLUGIN_ROOT}/templates/project/permissions-guard.json" "${CLAUDE_PROJECT_DIR}/.claude/settings.json" --dry-run
      ```
+     `!`로 시작하는 규칙은 막는 것이 아니라 예시 파일(`.env.example`)을 여는 예외라고 짚어 준다.
      사용자가 좋다고 하면 같은 명령을 `--dry-run` 대신 `--yes`로 실행한다.
   2. 허용 목록 틀은 실행하지 않는다. 아래 꼴의 명령을 실제 경로로 바꿔 "직접 실행할 명령"에 넣는다. 사람이 터미널에서 실행하고 `y`를 쳐야 들어간다.
      ```bash

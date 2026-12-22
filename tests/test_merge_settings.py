@@ -18,7 +18,7 @@ GUARD = TEMPLATES / "permissions-guard.json"
 ALLOW = TEMPLATES / "permissions-allow.json"
 GUARD_RULES = {
     "ask": ["Bash(git push *)"],
-    "deny": ["Read(**/.env)", "Read(**/.env.*)", "Read(**/secrets/**)"],
+    "deny": ["Read(**/.env)", "Read(**/.env.*)", "Read(!**/.env.example)", "Read(**/secrets/**)"],
 }
 ALLOW_RULES = {
     "allow": ["Bash(git add *)", "Bash(git commit *)", "Bash(git switch -c *)", "Bash(git checkout -b *)"],
@@ -56,12 +56,19 @@ class MergeTest(unittest.TestCase):
         merged, added = merge_permissions(existing, {"permissions": GUARD_RULES})
         self.assertEqual(merged["model"], "opus")
         self.assertEqual(merged["permissions"]["allow"], ["Bash(npm test)"])
-        self.assertEqual(
-            merged["permissions"]["deny"], ["Read(**/.env)", "Read(**/.env.*)", "Read(**/secrets/**)"]
-        )
+        self.assertEqual(merged["permissions"]["deny"], GUARD_RULES["deny"])
         self.assertEqual(merged["permissions"]["ask"], ["Bash(git push *)"])
-        self.assertEqual(len(added), 3)
+        self.assertEqual(len(added), 4)
         self.assertEqual(existing["permissions"]["deny"], ["Read(**/.env)"])  # 원본은 그대로
+
+    def test_example_exception_lands_after_the_rule_it_opens(self):
+        """`!` 규칙은 앞에 적힌 금지에만 듣는다. 새로 넣든, 예외가 없던 옛 틀 위에 합치든 `.env.*` 뒤에 와야 한다."""
+        guard = json.loads(GUARD.read_text(encoding="utf-8"))
+        old = {"permissions": {"deny": ["Read(**/.env)", "Read(**/.env.*)", "Read(**/secrets/**)"]}}
+        for existing in ({}, old):
+            merged, _ = merge_permissions(existing, guard)
+            deny = merged["permissions"]["deny"]
+            self.assertGreater(deny.index("Read(!**/.env.example)"), deny.index("Read(**/.env.*)"))
 
     def test_running_twice_adds_nothing(self):
         merged, _ = merge_permissions({}, {"permissions": GUARD_RULES})
@@ -78,7 +85,7 @@ class MergeTest(unittest.TestCase):
         code, _ = self.run_main(GUARD, self.target, "--yes")
         self.assertEqual(code, 0)
         data = json.loads(self.target.read_text(encoding="utf-8"))
-        self.assertEqual(len(data["permissions"]["deny"]), 3)
+        self.assertEqual(data["permissions"]["deny"], GUARD_RULES["deny"])
 
     def test_broken_json_target_is_refused_and_untouched(self):
         self.write_target('{"permissions": ')

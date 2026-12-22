@@ -51,7 +51,7 @@ paginate: true
 ## 조심할 점
 
 - **Marp의 파워포인트 파일은 그림이다.** 보통 변환하면 장마다 그림으로 들어가서 파워포인트나 구글 슬라이드에서 글자를 고칠 수 없다. 글자를 고칠 수 있게 하는 `--pptx-editable`은 시험 기능이고 LibreOffice가 더 있어야 한다(Marp CLI 안내). Rosenbaum은 이 방식으로 만든 글상자가 너무 좁아서 따로 스크립트로 넓힌다고 적었다.
-- 받는 사람이 파워포인트로 고쳐야 하면 [document-skills](document-skills.md)가 낫다.
+- 받는 사람이 파워포인트로 고쳐야 하면 pptx 스킬이 낫다. claude.ai 계정으로 로그인해 쓰면 대개 이미 있고, 없으면 [document-skills](document-skills.md)를 본다.
 - Slidev는 꾸밀수록 HTML·CSS 손질이 필요하다. 한 파일이 길어지면 지금 몇 번째 장인지 헷갈린다고 한다(Ishii).
 - Marp나 Slidev를 깔아야 한다(노드 꾸러미). 회사 컴퓨터에서 설치가 막혀 있는지 먼저 본다.
 - 초안은 출발점이다. 두 글 모두 직접 다듬었다고 적었다.
